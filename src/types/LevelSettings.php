@@ -52,7 +52,6 @@ final class LevelSettings{
 	public bool $createdInEditorMode = false;
 	public bool $exportedFromEditorMode = false;
 	public int $time = -1;
-	public bool $legacyEduMode = false;
 	public int $eduEditionOffer = EducationEditionOffer::NONE;
 	public bool $hasEduFeaturesEnabled = false;
 	public string $eduProductUUID = "";
@@ -135,12 +134,9 @@ final class LevelSettings{
 			$this->exportedFromEditorMode = $in->getBool();
 		}
 		$this->time = $in->getVarInt();
-		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_16_0_51){
-			$this->legacyEduMode = $in->getBool();
-		}
 		$this->eduEditionOffer = $in->getVarInt();
 		$this->hasEduFeaturesEnabled = $in->getBool();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53){
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
 			$this->eduProductUUID = $in->getString();
 		}
 		$this->rainLevel = $in->getLFloat();
@@ -217,12 +213,9 @@ final class LevelSettings{
 			$out->putBool($this->exportedFromEditorMode);
 		}
 		$out->putVarInt($this->time);
-		if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_16_0_51){
-			$out->putBool($this->legacyEduMode);
-		}
 		$out->putVarInt($this->eduEditionOffer);
 		$out->putBool($this->hasEduFeaturesEnabled);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53){
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
 			$out->putString($this->eduProductUUID);
 		}
 		$out->putLFloat($this->rainLevel);
