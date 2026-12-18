@@ -62,7 +62,6 @@ final class LevelSettings{
 	public bool $hasLANBroadcast = true;
 	public int $xboxLiveBroadcastMode = MultiplayerGameVisibility::PUBLIC;
 	public int $platformBroadcastMode = MultiplayerGameVisibility::PUBLIC;
-	public bool $xboxLiveBroadcastIntent = false;
 	public bool $commandsEnabled;
 	public bool $isTexturePacksRequired = true;
 	/**
@@ -136,7 +135,7 @@ final class LevelSettings{
 		$this->time = $in->getVarInt();
 		$this->eduEditionOffer = $in->getVarInt();
 		$this->hasEduFeaturesEnabled = $in->getBool();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$this->eduProductUUID = $in->getString();
 		}
 		$this->rainLevel = $in->getLFloat();
@@ -146,9 +145,6 @@ final class LevelSettings{
 		$this->hasLANBroadcast = $in->getBool();
 		$this->xboxLiveBroadcastMode = $in->getVarInt();
 		$this->platformBroadcastMode = $in->getVarInt();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51 && $in->getProtocol() < ProtocolInfo::PROTOCOL_V1_16_0_51){
-			$this->xboxLiveBroadcastIntent = $in->getBool();
-		}
 		$this->commandsEnabled = $in->getBool();
 		$this->isTexturePacksRequired = $in->getBool();
 		$this->gameRules = $in->getGameRules();
@@ -177,16 +173,18 @@ final class LevelSettings{
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$this->limitedWorldWidth = $in->getLInt();
 			$this->limitedWorldLength = $in->getLInt();
-			$this->isNewNether = $in->getBool();
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
-					$this->eduSharedUriResource = EducationUriResource::read($in);
-				}
-				$this->experimentalGameplayOverride = $in->readOptional(\Closure::fromCallable([$in, 'getBool']));
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-					$this->chatRestrictionLevel = $in->getByte();
-					$this->disablePlayerInteractions = $in->getBool();
-				}
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+			    $this->isNewNether = $in->getBool();
+		    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
+			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
+				    	$this->eduSharedUriResource = EducationUriResource::read($in);
+			    	}
+			    	$this->experimentalGameplayOverride = $in->readOptional(\Closure::fromCallable([$in, 'getBool']));
+			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+				    	$this->chatRestrictionLevel = $in->getByte();
+				    	$this->disablePlayerInteractions = $in->getBool();
+			    	}
+		    	}
 			}
 		}
 	}
@@ -215,7 +213,7 @@ final class LevelSettings{
 		$out->putVarInt($this->time);
 		$out->putVarInt($this->eduEditionOffer);
 		$out->putBool($this->hasEduFeaturesEnabled);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$out->putString($this->eduProductUUID);
 		}
 		$out->putLFloat($this->rainLevel);
@@ -225,9 +223,6 @@ final class LevelSettings{
 		$out->putBool($this->hasLANBroadcast);
 		$out->putVarInt($this->xboxLiveBroadcastMode);
 		$out->putVarInt($this->platformBroadcastMode);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51 && $out->getProtocol() < ProtocolInfo::PROTOCOL_V1_16_0_51){
-			$out->putBool($this->xboxLiveBroadcastIntent);
-		}
 		$out->putBool($this->commandsEnabled);
 		$out->putBool($this->isTexturePacksRequired);
 		$out->putGameRules($this->gameRules);
@@ -256,15 +251,17 @@ final class LevelSettings{
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$out->putLInt($this->limitedWorldWidth);
 			$out->putLInt($this->limitedWorldLength);
-			$out->putBool($this->isNewNether);
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
-				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
-					($this->eduSharedUriResource ?? new EducationUriResource("", ""))->write($out);
-				}
-				$out->writeOptional($this->experimentalGameplayOverride, \Closure::fromCallable([$out, 'putBool']));
-				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-					$out->putByte($this->chatRestrictionLevel);
-					$out->putBool($this->disablePlayerInteractions);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+		    	$out->putBool($this->isNewNether);
+		    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
+			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
+				    	($this->eduSharedUriResource ?? new EducationUriResource("", ""))->write($out);
+			    	}
+			    	$out->writeOptional($this->experimentalGameplayOverride, \Closure::fromCallable([$out, 'putBool']));
+			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+				    	$out->putByte($this->chatRestrictionLevel);
+				    	$out->putBool($this->disablePlayerInteractions);
+			    	}
 				}
 			}
 		}
