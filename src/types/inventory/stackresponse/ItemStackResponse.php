@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackresponse;
 
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use function count;
 
@@ -64,7 +65,12 @@ final class ItemStackResponse{
 	public function getContainerInfos() : array{ return $this->containerInfos; }
 
 	public static function read(PacketSerializer $in) : self{
-		$result = $in->getByte();
+		$result = $in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60 ?
+		    $in->getByte() :
+		    ($in->getBool() ?
+		        self::RESULT_OK :
+		        self::RESULT_ERROR);
+
 		$requestId = $in->readGenericTypeNetworkId();
 		$containerInfos = [];
 		if($result === self::RESULT_OK){
@@ -76,7 +82,11 @@ final class ItemStackResponse{
 	}
 
 	public function write(PacketSerializer $out) : void{
-		$out->putByte($this->result);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+			$out->putByte($this->result);
+		}else{
+			$out->putBool($this->result === self::RESULT_OK);
+		}
 		$out->writeGenericTypeNetworkId($this->requestId);
 		if($this->result === self::RESULT_OK){
 			$out->putUnsignedVarInt(count($this->containerInfos));
