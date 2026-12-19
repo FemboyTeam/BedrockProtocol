@@ -79,7 +79,7 @@ final class CraftRecipeAutoStackRequestAction extends ItemStackRequestAction{
 		    	}
 	    	}
 		}
-		return new self($recipeId, $repetitions, $ingredients ?? []);
+		return new self($recipeId, $repetitions ?? 0, $ingredients ?? []);
 	}
 
 	public function write(PacketSerializer $out) : void{
