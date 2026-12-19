@@ -70,23 +70,27 @@ final class CraftRecipeAutoStackRequestAction extends ItemStackRequestAction{
 
 	public static function read(PacketSerializer $in) : self{
 		$recipeId = $in->readGenericTypeNetworkId();
-		$repetitions = $in->getByte();
-		$ingredients = [];
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_30){
-			for($i = 0, $count = $in->getByte(); $i < $count; ++$i){
-				$ingredients[] = $in->getRecipeIngredient();
-			}
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
+	    	$repetitions = $in->getByte();
+	    	$ingredients = [];
+	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_30){
+		    	for($i = 0, $count = $in->getByte(); $i < $count; ++$i){
+			    	$ingredients[] = $in->getRecipeIngredient();
+		    	}
+	    	}
 		}
-		return new self($recipeId, $repetitions, $ingredients);
+		return new self($recipeId, $repetitions, $ingredients ?? []);
 	}
 
 	public function write(PacketSerializer $out) : void{
 		$out->writeGenericTypeNetworkId($this->recipeId);
-		$out->putByte($this->repetitions);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_30){
-			$out->putByte(count($this->ingredients));
-			foreach($this->ingredients as $ingredient){
-				$out->putRecipeIngredient($ingredient);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
+	    	$out->putByte($this->repetitions);
+	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_30){
+		    	$out->putByte(count($this->ingredients));
+		    	foreach($this->ingredients as $ingredient){
+			    	$out->putRecipeIngredient($ingredient);
+		    	}
 			}
 		}
 	}
