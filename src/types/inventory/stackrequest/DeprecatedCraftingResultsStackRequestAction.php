@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
@@ -65,8 +66,10 @@ final class DeprecatedCraftingResultsStackRequestAction extends ItemStackRequest
 		for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
 			$results[] = $in->getItemStackWithoutStackId();
 		}
-		$iterations = $in->getByte();
-		return new self($results, $iterations);
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_63){
+	    	$iterations = $in->getByte();
+		}
+		return new self($results, $iterations ?? 0);
 	}
 
 	public function write(PacketSerializer $out) : void{
@@ -74,6 +77,8 @@ final class DeprecatedCraftingResultsStackRequestAction extends ItemStackRequest
 		foreach($this->results as $result){
 			$out->putItemStackWithoutStackId($result);
 		}
-		$out->putByte($this->iterations);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_63){
+	    	$out->putByte($this->iterations);
+		}
 	}
 }
