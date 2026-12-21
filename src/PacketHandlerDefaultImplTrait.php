@@ -533,6 +533,10 @@ trait PacketHandlerDefaultImplTrait{
 		return false;
 	}
 
+	public function handleVideoStreamConnect(VideoStreamConnectPacket $packet) : bool{
+		return false;
+	}
+
 	public function handleAddEntity(AddEntityPacket $packet) : bool{
 		return false;
 	}

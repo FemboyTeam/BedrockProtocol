@@ -283,6 +283,8 @@ interface PacketHandlerInterface{
 
 	public function handleLecternUpdate(LecternUpdatePacket $packet) : bool;
 
+	public function handleVideoStreamConnect(VideoStreamConnectPacket $packet) : bool;
+
 	public function handleAddEntity(AddEntityPacket $packet) : bool;
 
 	public function handleRemoveEntity(RemoveEntityPacket $packet) : bool;

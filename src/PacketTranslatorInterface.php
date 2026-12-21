@@ -283,6 +283,8 @@ interface PacketTranslatorInterface{
 
 	public function translateLecternUpdate(LecternUpdatePacket $packet) : ?LecternUpdatePacket;
 
+	public function translateVideoStreamConnect(VideoStreamConnectPacket $packet) : ?VideoStreamConnectPacket;
+
 	public function translateAddEntity(AddEntityPacket $packet) : ?AddEntityPacket;
 
 	public function translateRemoveEntity(RemoveEntityPacket $packet) : ?RemoveEntityPacket;

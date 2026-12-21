@@ -176,6 +176,7 @@ class PacketPool{
 		$this->registerPacket(new LevelSoundEventPacket());
 		$this->registerPacket(new LevelEventGenericPacket());
 		$this->registerPacket(new LecternUpdatePacket());
+		$this->registerPacket(new VideoStreamConnectPacket());
 		$this->registerPacket(new AddEntityPacket());
 		$this->registerPacket(new RemoveEntityPacket());
 		$this->registerPacket(new ClientCacheStatusPacket());
