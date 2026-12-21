@@ -1,7 +1,5 @@
 <?php
 
-<?php
-
 /*
  * This file is part of forked BedrockProtocol by FemboyTeam.
  * Link: https://github.com/FemboyTeam/BedrockProtocol/
