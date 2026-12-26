@@ -36,6 +36,8 @@ namespace pocketmine\network\mcpe\protocol\types\skin;
 use Ahc\Json\Comment as CommentedJsonDecoder;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use Ramsey\Uuid\Uuid;
+use function is_array;
+use function is_string:
 
 class SkinData{
     public const GEOMETRY_CUSTOM = "geometry.humanoid.custom";
@@ -90,10 +92,10 @@ class SkinData{
         return new self(
             $skinId,
             "",
-            '{"geometry":{"default":"' . $geometryName === "" ?
+            '{"geometry":{"default":"' . ($geometryName === "" ?
                 self::GEOMETRY_CUSTOM :
                 $geometryName
-            . '"}}',
+            ) . '"}}',
             SkinImage::fromLegacy($skinData),
             [],
             $capeData === "" ?
@@ -110,7 +112,17 @@ class SkinData{
 			throw new \RuntimeException("Invalid resource patch: " . $e->getMessage(), 0, $e);
 		}
 
-        return (string) $decodedResourcePatch["geometry"]["default"];
+        if(
+            !is_array($decodedResourcePatch) ||
+            !isset($decodedResourcePatch["geometry"]) ||
+            !is_array($decodedResourcePatch["geometry"]) ||
+            !isset($decodedResourcePatch["geometry"]["default"]) ||
+            !is_string($decodedResourcePatch["geometry"]["default"])
+        ){
+            throw new \RuntimeException("Invalid resource patch: missing or invalid geometry.default");
+        }
+
+        return $decodedResourcePatch["geometry"]["default"];
     }
 
 	public function getSkinId() : string{
