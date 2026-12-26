@@ -109,7 +109,7 @@ class SkinData{
         try{
 			$decodedResourcePatch = (new CommentedJsonDecoder())->decode($this->resourcePatch);
 		}catch(\RuntimeException $e){
-			throw new \RuntimeException("Invalid resource patch: " . $e->getMessage(), 0, $e);
+			return self::GEOMETRY_CUSTOM;
 		}
 
         if(
@@ -119,7 +119,7 @@ class SkinData{
             !isset($decodedResourcePatch["geometry"]["default"]) ||
             !is_string($decodedResourcePatch["geometry"]["default"])
         ){
-            throw new \RuntimeException("Invalid resource patch: missing or invalid geometry.default");
+            return self::GEOMETRY_CUSTOM;
         }
 
         return $decodedResourcePatch["geometry"]["default"];

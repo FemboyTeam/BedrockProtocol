@@ -104,7 +104,7 @@ final class ClientData{
 	 */
 	public array $PersonaPieces;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public bool $PersonaSkin;
 
 	/**
@@ -133,7 +133,7 @@ final class ClientData{
 	/** @required */
 	public string $ServerAddress;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public string $SkinAnimationData;
 
 	/** >= ProtocolInfo::PROTOCOL_V1_16_0_53 */
@@ -169,7 +169,7 @@ final class ClientData{
 	/** @required */
 	public string $ThirdPartyName;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public bool $ThirdPartyNameOnly;
 
 	/** >= ProtocolInfo::PROTOCOL_V1_19_20 */
