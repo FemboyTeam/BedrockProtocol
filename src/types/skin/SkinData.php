@@ -37,7 +37,7 @@ use Ahc\Json\Comment as CommentedJsonDecoder;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use Ramsey\Uuid\Uuid;
 use function is_array;
-use function is_string:
+use function is_string;
 
 class SkinData{
     public const GEOMETRY_CUSTOM = "geometry.humanoid.custom";
