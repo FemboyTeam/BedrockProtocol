@@ -40,7 +40,7 @@ final class ClientData{
 
 	/**
 	 * @var ClientDataAnimationFrame[]
-	 * @required
+	 * >= ProtocolInfo::PROTOCOL_V1_13_0_1
 	 */
 	public array $AnimatedImageData;
 
@@ -50,16 +50,16 @@ final class ClientData{
 	/** @required */
 	public string $CapeData;
 
-	/** @required */
+    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public string $CapeId;
 
-	/** @required */
+    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $CapeImageHeight;
 
-	/** @required */
+    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $CapeImageWidth;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public bool $CapeOnClassicSkin;
 
 	/** @required */
@@ -151,13 +151,16 @@ final class ClientData{
 	/** @required */
 	public string $SkinId;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $SkinImageHeight;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $SkinImageWidth;
 
-	/** @required */
+	/** < ProtocolInfo::PROTOCOL_V1_13_0_1 */
+	public string $SkinGeometryName;
+
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public string $SkinResourcePatch;
 
 	/** @required */

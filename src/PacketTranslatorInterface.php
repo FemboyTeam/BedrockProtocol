@@ -446,4 +446,6 @@ interface PacketTranslatorInterface{
 	public function translatePlayerToggleCrafterSlotRequest(PlayerToggleCrafterSlotRequestPacket $packet) : ?PlayerToggleCrafterSlotRequestPacket;
 
 	public function translateSetPlayerInventoryOptions(SetPlayerInventoryOptionsPacket $packet) : ?SetPlayerInventoryOptionsPacket;
+
+	public function translateExplode(ExplodePacket $packet) : ?ExplodePacket;
 }

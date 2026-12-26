@@ -36,7 +36,7 @@ namespace pocketmine\network\mcpe\protocol\mapping\packet\constants;
 /**
  * Packet IDs for the current Minecraft PE protocol
  */
-class PacketIds390{
+class PacketIds385{
 
 	private function __construct(){
 		//NOOP
@@ -64,7 +64,7 @@ class PacketIds390{
 	public const PASSENGER_JUMP_PACKET = 0x14;
 	public const UPDATE_BLOCK_PACKET = 0x15;
 	public const ADD_PAINTING_PACKET = 0x16;
-	public const TICK_SYNC_PACKET = 0x17;
+	public const EXPLODE_PACKET = 0x17;
 	public const LEVEL_SOUND_EVENT_PACKET_V1 = 0x18;
 	public const LEVEL_EVENT_PACKET = 0x19;
 	public const BLOCK_EVENT_PACKET = 0x1a;
@@ -183,7 +183,4 @@ class PacketIds390{
 	public const MULTIPLAYER_SETTINGS_PACKET = 0x8b;
 	public const SETTINGS_COMMAND_PACKET = 0x8c;
 	public const ANVIL_DAMAGE_PACKET = 0x8d;
-	public const COMPLETED_USING_ITEM_PACKET = 0x8e;
-	public const NETWORK_SETTINGS_PACKET = 0x8f;
-	public const PLAYER_AUTH_INPUT_PACKET = 0x90;
 }

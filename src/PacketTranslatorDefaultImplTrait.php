@@ -860,4 +860,8 @@ trait PacketTranslatorDefaultImplTrait{
 	public function translateSetPlayerInventoryOptions(SetPlayerInventoryOptionsPacket $packet) : ?SetPlayerInventoryOptionsPacket{
 		return $packet;
 	}
+
+	public function translateExplode(ExplodePacket $packet) : ?ExplodePacket{
+		return $packet;
+	}
 }

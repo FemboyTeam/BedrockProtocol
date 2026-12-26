@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\command\constants;
 
-final class CommandParameterType390{
+final class CommandParameterType503{
 
 	/**
 	 * Basic parameter types. These must be combined with the ARG_FLAG_VALID constant.
@@ -44,28 +44,23 @@ final class CommandParameterType390{
 	public const ARG_TYPE_VALUE = 4;
 	public const ARG_TYPE_WILDCARD_INT = 5;
 	public const ARG_TYPE_OPERATOR = 6;
-	public const ARG_TYPE_COMPARE_OPERATOR = 7;
-	public const ARG_TYPE_TARGET = 8;
+    public const ARG_TYPE_TARGET = 7;
 
-	public const ARG_TYPE_WILDCARD_TARGET = 10;
+    public const ARG_TYPE_WILDCARD_TARGET = 9;
 
-	public const ARG_TYPE_FILEPATH = 17;
+    public const ARG_TYPE_FILEPATH = 16;
 
-	public const ARG_TYPE_FULL_INTEGER_RANGE = 23;
+    public const ARG_TYPE_EQUIPMENT_SLOT = 37;
+    public const ARG_TYPE_STRING = 38;
 
-	public const ARG_TYPE_EQUIPMENT_SLOT = 38;
-	public const ARG_TYPE_STRING = 39;
+    public const ARG_TYPE_INT_POSITION = 46;
+    public const ARG_TYPE_POSITION = 47;
 
-	public const ARG_TYPE_INT_POSITION = 47;
-	public const ARG_TYPE_POSITION = 48;
+    public const ARG_TYPE_MESSAGE = 50;
 
-	public const ARG_TYPE_MESSAGE = 51;
+    public const ARG_TYPE_RAWTEXT = 52;
 
-	public const ARG_TYPE_RAWTEXT = 53;
+    public const ARG_TYPE_JSON = 56;
 
-	public const ARG_TYPE_JSON = 57;
-
-	public const ARG_TYPE_BLOCK_STATES = 67;
-
-	public const ARG_TYPE_COMMAND = 70;
+    public const ARG_TYPE_COMMAND = 69;
 }

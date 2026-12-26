@@ -860,4 +860,8 @@ trait PacketHandlerDefaultImplTrait{
 	public function handleSetPlayerInventoryOptions(SetPlayerInventoryOptionsPacket $packet) : bool{
 		return false;
 	}
+
+	public function handleExplode(ExplodePacket $packet) : bool{
+		return false;
+	}
 }

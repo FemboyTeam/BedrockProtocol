@@ -59,21 +59,58 @@ class PlayerSkinPacket extends DataPacket implements ClientboundPacket, Serverbo
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->uuid = $in->getUUID();
-		$this->skin = $in->getSkin();
-		$this->newSkinName = $in->getString();
-		$this->oldSkinName = $in->getString();
-		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $in->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
-			$this->skin->setVerified($in->getBool());
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+	    	$this->skin = $in->getSkin();
+		    $this->newSkinName = $in->getString();
+	    	$this->oldSkinName = $in->getString();
+	    	if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $in->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
+		    	$this->skin->setVerified($in->getBool());
+	    	}
+		}else{
+		    $skinId = $in->getString();
+
+		    $this->newSkinName = $in->getString();
+	    	$this->oldSkinName = $in->getString();
+
+	    	$skinData = $in->getString();
+	    	$capeData = $in->getString();
+	    	$skinGeometryName = $in->getString();
+	    	$skinGeometryData = $in->getString();
+
+	    	$this->skin = SkinData::fromLegacy(
+	    	    $skinId,
+	    	    $skinData,
+	    	    $capeData,
+	    	    $skinGeometryName,
+	    	    $skinGeometryData
+	    	);
+
+	    	$premium = $in->getBool();
+
+	    	$this->skin->setPremium($premium);
 		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putUUID($this->uuid);
-		$out->putSkin($this->skin);
-		$out->putString($this->newSkinName);
-		$out->putString($this->oldSkinName);
-		if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $out->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
-			$out->putBool($this->skin->isVerified());
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+	    	$out->putSkin($this->skin);
+	    	$out->putString($this->newSkinName);
+	    	$out->putString($this->oldSkinName);
+	    	if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $out->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
+		    	$out->putBool($this->skin->isVerified());
+	    	}
+		}else{
+		    $out->putString($this->skin->getSkinId());
+
+	    	$out->putString($this->newSkinName);
+	    	$out->putString($this->oldSkinName);
+
+            $out->putString($this->skin->getSkinImage()->getData());
+            $out->putString($this->skin->getCapeImage()->getData());
+            $out->putString($this->skin->getGeometryName());
+            $out->putString($this->skin->getGeometryData());
+            $out->putBool($this->skin->isPremium());
 		}
 	}
 

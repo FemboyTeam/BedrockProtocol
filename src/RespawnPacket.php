@@ -60,14 +60,18 @@ class RespawnPacket extends DataPacket implements ClientboundPacket, Serverbound
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->position = $in->getVector3();
-		$this->respawnState = $in->getByte();
-		$this->actorRuntimeId = $in->getActorRuntimeId();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+		    $this->respawnState = $in->getByte();
+	    	$this->actorRuntimeId = $in->getActorRuntimeId();
+		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putVector3($this->position);
-		$out->putByte($this->respawnState);
-		$out->putActorRuntimeId($this->actorRuntimeId);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+	    	$out->putByte($this->respawnState);
+	    	$out->putActorRuntimeId($this->actorRuntimeId);
+		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

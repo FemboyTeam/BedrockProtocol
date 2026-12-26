@@ -37,6 +37,8 @@ use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use Ramsey\Uuid\Uuid;
 
 class SkinData{
+    public const GEOMETRY_CUSTOM = "geometry.humanoid.custom";
+    public const GEOMETRY_CUSTOM_SLIM = "geometry.humanoid.customSlim";
 
 	public const ARM_SIZE_SLIM = "slim";
 	public const ARM_SIZE_WIDE = "wide";
@@ -76,6 +78,29 @@ class SkinData{
 		//this has to be unique or the client will do stupid things
 		$this->fullSkinId = $fullSkinId ?? Uuid::uuid4()->toString();
 	}
+
+    public static function fromLegacy(
+        string $skinId,
+        string $skinData,
+        string $capeData,
+        string $geometryName,
+        string $geometryData
+    ) : self{
+        return new self(
+            $skinId,
+            "",
+            '{"geometry":{"default":"' . $geometryName === "" ?
+                self::GEOMETRY_CUSTOM :
+                $geometryName
+            . '"}}',
+            SkinImage::fromLegacy($skinData),
+            [],
+            $capeData === "" ?
+                new SkinImage(0, 0, "") :
+                SkinImage::fromLegacy($capeData),
+            $geometryData
+        );
+    }
 
 	public function getSkinId() : string{
 		return $this->skinId;
@@ -148,6 +173,13 @@ class SkinData{
 
 	public function isPremium() : bool{
 		return $this->premium;
+	}
+
+	/**
+	 * @internal
+	 */
+	public function setPremium(bool $premium) : void{
+		$this->premium = $premium;
 	}
 
 	public function isPersonaCapeOnClassic() : bool{

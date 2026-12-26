@@ -45,6 +45,7 @@ use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\network\mcpe\protocol\types\LevelSettings;
 use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
 use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
+use pocketmine\network\mcpe\protocol\types\LegacyBlockPaletteEntry;
 use Ramsey\Uuid\UuidInterface;
 use function count;
 
@@ -65,11 +66,14 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 	public LevelSettings $levelSettings;
 
+    public bool $isMovementServerAuthoritative = true;
+	public bool $correctClientMovement = false;
+	public float $playerMovementTolerance = 0.1;
+
 	public string $levelId = ""; //base64 string, usually the same as world folder name in vanilla
 	public string $worldName;
 	public string $premiumWorldTemplateId = "";
 	public bool $isTrial = false;
-	public bool $isMovementServerAuthoritative = true;
 	public PlayerMovementSettings $playerMovementSettings;
 	public int $currentTick = 0; //only used if isTrial is true
 	public int $enchantmentSeed = 0;
@@ -88,6 +92,12 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 	public array $blockPalette = [];
 
 	/**
+	 * @var LegacyBlockPaletteEntry[]
+	 * @phpstan-var list<LegacyBlockPaletteEntry>
+	 */
+	public array $legacyBlockPalette = [];
+
+	/**
 	 * Checksum of the full block palette. This is a hash of some weird stringified version of the NBT.
 	 * This is used along with the baseGameVersion to check for inconsistencies in the block palette.
 	 * Fill with 0 if you don't want to bother having the client verify the palette (seems pointless anyway).
@@ -104,9 +114,10 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 	 * @generate-create-func
 	 * @param BlockPaletteEntry[] $blockPalette
 	 * @param ItemTypeEntry[]     $itemTable
-	 * @phpstan-param CacheableNbt<CompoundTag> $playerActorProperties
-	 * @phpstan-param list<BlockPaletteEntry>   $blockPalette
-	 * @phpstan-param list<ItemTypeEntry>       $itemTable
+	 * @phpstan-param CacheableNbt<CompoundTag>     $playerActorProperties
+	 * @phpstan-param list<BlockPaletteEntry>       $blockPalette
+	 * @phpstan-param list<LegacyBlockPaletteEntry> $legacyBlockPalette
+	 * @phpstan-param list<ItemTypeEntry>           $itemTable
 	 */
 	public static function create(
 		int $actorUniqueId,
@@ -117,11 +128,13 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		float $yaw,
 		CacheableNbt $playerActorProperties,
 		LevelSettings $levelSettings,
+		bool $isMovementServerAuthoritative,
+		bool $correctClientMovement,
+		float $playerMovementTolerance,
 		string $levelId,
 		string $worldName,
 		string $premiumWorldTemplateId,
 		bool $isTrial,
-		bool $isMovementServerAuthoritative,
 		PlayerMovementSettings $playerMovementSettings,
 		int $currentTick,
 		int $enchantmentSeed,
@@ -133,6 +146,7 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		bool $blockNetworkIdsAreHashes,
 		NetworkPermissions $networkPermissions,
 		array $blockPalette,
+		array $legacyBlockPalette,
 		int $blockPaletteChecksum,
 		array $itemTable,
 	) : self{
@@ -145,11 +159,13 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		$result->yaw = $yaw;
 		$result->playerActorProperties = $playerActorProperties;
 		$result->levelSettings = $levelSettings;
+		$result->isMovementServerAuthoritative = $isMovementServerAuthoritative;
+		$result->correctClientMovement = $correctClientMovement;
+		$result->playerMovementTolerance = $playerMovementTolerance;
 		$result->levelId = $levelId;
 		$result->worldName = $worldName;
 		$result->premiumWorldTemplateId = $premiumWorldTemplateId;
 		$result->isTrial = $isTrial;
-		$result->isMovementServerAuthoritative = $isMovementServerAuthoritative;
 		$result->playerMovementSettings = $playerMovementSettings;
 		$result->currentTick = $currentTick;
 		$result->enchantmentSeed = $enchantmentSeed;
@@ -161,6 +177,7 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		$result->blockNetworkIdsAreHashes = $blockNetworkIdsAreHashes;
 		$result->networkPermissions = $networkPermissions;
 		$result->blockPalette = $blockPalette;
+		$result->legacyBlockPalette = $legacyBlockPalette;
 		$result->blockPaletteChecksum = $blockPaletteChecksum;
 		$result->itemTable = $itemTable;
 		return $result;
@@ -178,44 +195,63 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 		$this->levelSettings = LevelSettings::read($in);
 
+        if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_12 || $in->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_15){
+            $this->isMovementServerAuthoritative = $in->getBool();
+            $this->correctClientMovement = $in->getBool();
+			 $this->playerMovementTolerance = $in->getLFloat();
+        }
+
 		$this->levelId = $in->getString();
 		$this->worldName = $in->getString();
 		$this->premiumWorldTemplateId = $in->getString();
 		$this->isTrial = $in->getBool();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-			$this->playerMovementSettings = PlayerMovementSettings::read($in);
-		}else{
-			$this->isMovementServerAuthoritative = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_16){
+	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+		    	$this->playerMovementSettings = PlayerMovementSettings::read($in);
+	    	}else{
+		    	$this->isMovementServerAuthoritative = $in->getBool();
+	    	}
 		}
 		$this->currentTick = $in->getLLong();
 
 		$this->enchantmentSeed = $in->getVarInt();
 
 		$this->blockPalette = [];
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-			for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
-				$blockName = $in->getString();
-				$state = $in->getNbtCompoundRoot();
-				$this->blockPalette[] = new BlockPaletteEntry($blockName, new CacheableNbt($state));
-			}
+		$this->legacyBlockPalette = [];
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+		    	for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
+			    	$blockName = $in->getString();
+			    	$state = $in->getNbtCompoundRoot();
+			    	$this->blockPalette[] = new BlockPaletteEntry($blockName, new CacheableNbt($state));
+		    	}
+	    	}else{
+		    	$blockPalette = $in->getNbtRoot()->getTag();
+		    	if(!($blockPalette instanceof ListTag)){
+			    	throw new PacketDecodeException("Expected TAG_List NBT root");
+		    	}
+
+		    	foreach($blockPalette->getValue() as $state){
+			    	if(!($state instanceof CompoundTag)){
+				    	throw new PacketDecodeException("Expected TAG_Compound NBT state");
+			    	}
+
+			    	$name = $state->getCompoundTag("block");
+			    	if($name === null) {
+				    	throw new PacketDecodeException("Expected TAG_Compound NBT block");
+			    	}
+
+			    	$this->blockPalette[] = new BlockPaletteEntry($name->getString("name"), new CacheableNbt($state));
+		    	}
+	    	}
 		}else{
-			$blockPalette = $in->getNbtRoot()->getTag();
-			if(!($blockPalette instanceof ListTag)){
-				throw new PacketDecodeException("Expected TAG_List NBT root");
-			}
+		    for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
+			    $name = $in->getString();
+			    $metadata = $in->getLShort();
+			    $legacyId = $in->getLShort();
 
-			foreach($blockPalette->getValue() as $state){
-				if(!($state instanceof CompoundTag)){
-					throw new PacketDecodeException("Expected TAG_Compound NBT state");
-				}
-
-				$name = $state->getCompoundTag("block");
-				if($name === null) {
-					throw new PacketDecodeException("Expected TAG_Compound NBT block");
-				}
-
-				$this->blockPalette[] = new BlockPaletteEntry($name->getString("name"), new CacheableNbt($state));
-			}
+			    $this->legacyBlockPalette[] = new LegacyBlockPaletteEntry($name, $metadata, $legacyId);
+		    }
 		}
 
 		$this->itemTable = [];
@@ -268,31 +304,48 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 		$this->levelSettings->write($out);
 
+        if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_12 || $out->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_15){
+            $out->putBool($this->isMovementServerAuthoritative);
+            $out->putBool($this->correctClientMovement);
+			$out->putLFloat($this->playerMovementTolerance);
+        }
+
 		$out->putString($this->levelId);
 		$out->putString($this->worldName);
 		$out->putString($this->premiumWorldTemplateId);
 		$out->putBool($this->isTrial);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-			$this->playerMovementSettings->write($out);
-		}else{
-			$out->putBool($this->isMovementServerAuthoritative);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_16){
+	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+		    	$this->playerMovementSettings->write($out);
+	    	}else{
+		    	$out->putBool($this->isMovementServerAuthoritative);
+	    	}
 		}
 		$out->putLLong($this->currentTick);
 
 		$out->putVarInt($this->enchantmentSeed);
 
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-			$out->putUnsignedVarInt(count($this->blockPalette));
-			foreach($this->blockPalette as $entry){
-				$out->putString($entry->getName());
-				$out->put($entry->getStates()->getEncodedNbt());
-			}
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+		    	$out->putUnsignedVarInt(count($this->blockPalette));
+		    	foreach($this->blockPalette as $entry){
+			    	$out->putString($entry->getName());
+			    	$out->put($entry->getStates()->getEncodedNbt());
+		    	}
+	    	}else{
+		    	$palette = new ListTag();
+		    	foreach($this->blockPalette as $entry){
+			    	$palette->push($entry->getStates()->getRoot());
+		    	}
+		    	$out->put((new NetworkNbtSerializer())->write(new TreeRoot($palette)));
+	    	}
 		}else{
-			$palette = new ListTag();
-			foreach($this->blockPalette as $entry){
-				$palette->push($entry->getStates()->getRoot());
-			}
-			$out->put((new NetworkNbtSerializer())->write(new TreeRoot($palette)));
+		    $out->putUnsignedVarInt(count($this->legacyBlockPalette));
+		    foreach($this->legacyBlockPalette as $entry){
+			    $out->putString($entry->getName());
+			    $out->putLShort($entry->getMetadata());
+			    $out->putLShort($entry->getLegacyId());
+		    }
 		}
 
 		$out->putUnsignedVarInt(count($this->itemTable));

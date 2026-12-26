@@ -258,6 +258,8 @@ class PacketPool{
 		$this->registerPacket(new RefreshEntitlementsPacket());
 		$this->registerPacket(new PlayerToggleCrafterSlotRequestPacket());
 		$this->registerPacket(new SetPlayerInventoryOptionsPacket());
+
+		$this->registerPacket(new ExplodePacket());
 	}
 
 	public function registerPacket(Packet $packet) : void{

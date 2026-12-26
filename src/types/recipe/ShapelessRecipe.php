@@ -103,9 +103,11 @@ final class ShapelessRecipe extends RecipeWithTypeId{
 		}
 		$uuid = $in->getUUID();
 		$block = $in->getString();
-		$priority = $in->getVarInt();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-			$recipeNetId = $in->readGenericTypeNetworkId();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+	    	$priority = $in->getVarInt();
+	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+		    	$recipeNetId = $in->readGenericTypeNetworkId();
+	    	}
 		}
 
 		return new self($recipeType, $recipeId, $input, $output, $uuid, $block, $priority, $recipeNetId ?? 0);
@@ -125,9 +127,11 @@ final class ShapelessRecipe extends RecipeWithTypeId{
 
 		$out->putUUID($this->uuid);
 		$out->putString($this->blockName);
-		$out->putVarInt($this->priority);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-			$out->writeGenericTypeNetworkId($this->recipeNetId);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+	    	$out->putVarInt($this->priority);
+	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+		    	$out->writeGenericTypeNetworkId($this->recipeNetId);
+	    	}
 		}
 	}
 }

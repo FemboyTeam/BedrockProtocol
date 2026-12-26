@@ -82,18 +82,44 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->uuid = $in->getUUID();
 				$entry->actorUniqueId = $in->getActorUniqueId();
 				$entry->username = $in->getString();
+
+				if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
+				    $skinId = $in->getString();
+				    $skinData = $in->getString();
+				    $capeData = $in->getString();
+				    $skinGeometryName = $in->getString();
+				    $skinGeometryData = $in->getString();
+
+				    $entry->skinData = SkinData::fromLegacy(
+				        $skinId,
+				        $skinData,
+				        $capeData,
+				        $skinGeometryName,
+				        $skinGeometryData
+				    );
+				}
+
 				$entry->xboxUserId = $in->getString();
 				$entry->platformChatId = $in->getString();
-				$entry->buildPlatform = $in->getLInt();
-				$entry->skinData = $in->getSkin();
-				$entry->isTeacher = $in->getBool();
-				$entry->isHost = $in->getBool();
+
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			        	$entry->buildPlatform = $in->getLInt();
+			    	}
+
+			    	$entry->skinData = $in->getSkin();
+			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			        	$entry->isTeacher = $in->getBool();
+				        $entry->isHost = $in->getBool();
+			    	}
+				}
 			}else{
 				$entry->uuid = $in->getUUID();
 			}
 
 			$this->entries[$i] = $entry;
 		}
+
 		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $in->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
 			if($this->type === self::TYPE_ADD){
 				for($i = 0; $i < $count; ++$i){
@@ -111,16 +137,35 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$out->putUUID($entry->uuid);
 				$out->putActorUniqueId($entry->actorUniqueId);
 				$out->putString($entry->username);
+
+				if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
+	        	    $out->putString($this->skinData->getSkinId());
+                    $out->putString($this->skinData->getSkinImage()->getData());
+                    $out->putString($this->skinData->getCapeImage()->getData());
+                    $out->putString($this->skinData->getGeometryName());
+                    $out->putString($this->skinData->getGeometryData());
+				}
+
 				$out->putString($entry->xboxUserId);
 				$out->putString($entry->platformChatId);
-				$out->putLInt($entry->buildPlatform);
-				$out->putSkin($entry->skinData);
-				$out->putBool($entry->isTeacher);
-				$out->putBool($entry->isHost);
+
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			        	$out->putLInt($entry->buildPlatform);
+			    	}
+
+			    	$out->putSkin($entry->skinData);
+
+			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			        	$out->putBool($entry->isTeacher);
+			        	$out->putBool($entry->isHost);
+			    	}
+				}
 			}else{
 				$out->putUUID($entry->uuid);
 			}
 		}
+
 		if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_14_0_1 || ($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_53 && $out->getProtocol() !== ProtocolInfo::PROTOCOL_V1_16_0_55)){
 			if($this->type === self::TYPE_ADD){
 				foreach($this->entries as $entry){

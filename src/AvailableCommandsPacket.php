@@ -172,9 +172,11 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 
 		$this->initSoftEnumsInCommandData();
 
-		for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
-			$this->enumConstraints[] = $this->getEnumConstraint($enums, $enumValues, $in);
-		}
+        if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+	    	for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
+		    	$this->enumConstraints[] = $this->getEnumConstraint($enums, $enumValues, $in);
+	    	}
+        }
 	}
 
 	/**
@@ -606,10 +608,12 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 			$this->putSoftEnum($enum, $out);
 		}
 
-		$out->putUnsignedVarInt(count($this->enumConstraints));
-		foreach($this->enumConstraints as $constraint){
-			$this->putEnumConstraint($constraint, $enumIndexes, $enumValueIndexes, $out);
-		}
+        if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+	    	$out->putUnsignedVarInt(count($this->enumConstraints));
+	    	foreach($this->enumConstraints as $constraint){
+		    	$this->putEnumConstraint($constraint, $enumIndexes, $enumValueIndexes, $out);
+		    }
+        }
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

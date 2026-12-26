@@ -446,4 +446,6 @@ interface PacketHandlerInterface{
 	public function handlePlayerToggleCrafterSlotRequest(PlayerToggleCrafterSlotRequestPacket $packet) : bool;
 
 	public function handleSetPlayerInventoryOptions(SetPlayerInventoryOptionsPacket $packet) : bool;
+
+	public function handleExplode(ExplodePacket $packet) : bool;
 }

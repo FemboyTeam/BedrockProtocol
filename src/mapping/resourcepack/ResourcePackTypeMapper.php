@@ -34,6 +34,8 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\mapping\resourcepack;
 
 use pocketmine\network\mcpe\protocol\mapping\ProtocolMappingTable;
+use pocketmine\network\mcpe\protocol\mapping\resourcepack\constants\ResourcePackType360;
+use pocketmine\network\mcpe\protocol\mapping\resourcepack\constants\ResourcePackType370;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackType;
 use pocketmine\network\mcpe\protocol\utils\FallbackProtocolSingletonTrait;
@@ -44,7 +46,8 @@ class ResourcePackTypeMapper extends ProtocolMappingTable{
 	}
 
 	public const FALLBACK_PROTOCOLS = [
-		ProtocolInfo::PROTOCOL_V1_14_0_1 => ResourcePackType::class
+		ProtocolInfo::PROTOCOL_V1_13_0_1 => ResourcePackType370::class,
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => ResourcePackType360::class
 	];
 
 	public const CORE_CONSTANTS = ResourcePackType::class;

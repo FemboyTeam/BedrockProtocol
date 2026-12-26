@@ -33,7 +33,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\particle;
 
-use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds390;
+use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds360;
+use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds389;
 use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds429;
 use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds448;
 use pocketmine\network\mcpe\protocol\mapping\particle\constants\ParticleIds630;
@@ -51,7 +52,8 @@ class ParticleIdMapper extends ProtocolMappingTable{
 		ProtocolInfo::CURRENT_PROTOCOL => ParticleIds630::class,
 		ProtocolInfo::PROTOCOL_V1_17_10 => ParticleIds448::class,
 		ProtocolInfo::PROTOCOL_V1_16_220_50 => ParticleIds429::class,
-		ProtocolInfo::PROTOCOL_V1_14_0_1 => ParticleIds390::class
+		ProtocolInfo::PROTOCOL_V1_14_0 => ParticleIds389::class,
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => ParticleIds360::class
 	];
 
 	public const CORE_CONSTANTS = ParticleIds::class;

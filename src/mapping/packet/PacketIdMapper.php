@@ -33,7 +33,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\packet;
 
-use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds390;
+use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds360;
+use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds385;
+use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds386;
+use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds388;
 use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds392;
 use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds401;
 use pocketmine\network\mcpe\protocol\mapping\packet\constants\PacketIds419;
@@ -89,7 +92,10 @@ class PacketIdMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_16_100_60 => PacketIds419::class,
 		ProtocolInfo::PROTOCOL_V1_16_0_53 => PacketIds401::class,
 		ProtocolInfo::PROTOCOL_V1_15_0_51 => PacketIds392::class,
-		ProtocolInfo::PROTOCOL_V1_14_0_1 => PacketIds390::class
+		ProtocolInfo::PROTOCOL_V1_13_0_16 => PacketIds388::class,
+		ProtocolInfo::PROTOCOL_V1_13_0_12 => PacketIds386::class,
+		ProtocolInfo::PROTOCOL_V1_13_0_7 => PacketIds385::class,
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => PacketIds360::class
 	];
 
 	public const CORE_CONSTANTS = PacketIds::class;

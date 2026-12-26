@@ -113,7 +113,16 @@ final class ProtocolInfo extends PacketIds{
 		self::PROTOCOL_V1_15_0_53,
 		self::PROTOCOL_V1_15_0_51,
 		self::PROTOCOL_V1_15_0_8,
-		self::PROTOCOL_V1_14_0_1
+		self::PROTOCOL_V1_14_0_1,
+		self::PROTOCOL_V1_14_0,
+		self::PROTOCOL_V1_13_0_16,
+		self::PROTOCOL_V1_13_0_15,
+		self::PROTOCOL_V1_13_0_12,
+		self::PROTOCOL_V1_13_0_7,
+		self::PROTOCOL_V1_13_0_4,
+		self::PROTOCOL_V1_13_0_1,
+		self::PROTOCOL_V1_12_0_3,
+		self::PROTOCOL_V1_12_0_2
 	];
 
 	// 1.20
@@ -190,9 +199,22 @@ final class ProtocolInfo extends PacketIds{
 
 	// 1.14
 	public const PROTOCOL_V1_14_0_1 = 390;
+	public const PROTOCOL_V1_14_0 = 389;
+
+    // 1.13
+	public const PROTOCOL_V1_13_0_16 = 388;
+	public const PROTOCOL_V1_13_0_15 = 387;
+	public const PROTOCOL_V1_13_0_12 = 386;
+	public const PROTOCOL_V1_13_0_7 = 385;
+	public const PROTOCOL_V1_13_0_4 = 371;
+	public const PROTOCOL_V1_13_0_1 = 370;
+
+    // 1.12
+    public const PROTOCOL_V1_12_0_3 = 361;
+	public const PROTOCOL_V1_12_0_2 = 360;
 
 	/** Current Minecraft PE version reported by the server. This is usually the earliest currently supported version. */
-	public const MINECRAFT_VERSION = '1.14.0.1 - 1.20.50';
+	public const MINECRAFT_VERSION = '1.12.0 - 1.20.50';
 	/** Version number sent to clients in ping responses. */
 	public const MINECRAFT_VERSION_NETWORK = '1.20.50';
 }
