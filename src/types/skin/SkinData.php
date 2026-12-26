@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\skin;
 
+use Ahc\Json\Comment as CommentedJsonDecoder;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use Ramsey\Uuid\Uuid;
 
@@ -100,6 +101,16 @@ class SkinData{
                 SkinImage::fromLegacy($capeData),
             $geometryData
         );
+    }
+
+    public function getGeometryName() : string{
+        try{
+			$decodedResourcePatch = (new CommentedJsonDecoder())->decode($this->resourcePatch);
+		}catch(\RuntimeException $e){
+			throw new \RuntimeException("Invalid resource patch: " . $e->getMessage(), 0, $e);
+		}
+
+        return (string) $decodedResourcePatch["geometry"]["default"];
     }
 
 	public function getSkinId() : string{

@@ -110,7 +110,7 @@ final class ShapelessRecipe extends RecipeWithTypeId{
 	    	}
 		}
 
-		return new self($recipeType, $recipeId, $input, $output, $uuid, $block, $priority, $recipeNetId ?? 0);
+		return new self($recipeType, $recipeId, $input, $output, $uuid, $block, $priority ?? 0, $recipeNetId ?? 0);
 	}
 
 	public function encode(PacketSerializer $out) : void{

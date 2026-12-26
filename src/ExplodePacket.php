@@ -72,7 +72,7 @@ class ExplodePacket extends DataPacket implements ClientboundPacket{
 		$out->putVarInt((int) ($this->radius * 32));
 		$out->putUnsignedVarInt(count($this->records));
 		foreach($this->records as $record){
-			$out->putSignedBlockPosition((int) $record->x, (int) $record->y, (int) $record->z);
+			$out->putSignedBlockPosition($record);
 		}
 	}
 

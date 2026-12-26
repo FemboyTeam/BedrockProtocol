@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
+use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use function count;
 
@@ -139,11 +140,11 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$out->putString($entry->username);
 
 				if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
-	        	    $out->putString($this->skinData->getSkinId());
-                    $out->putString($this->skinData->getSkinImage()->getData());
-                    $out->putString($this->skinData->getCapeImage()->getData());
-                    $out->putString($this->skinData->getGeometryName());
-                    $out->putString($this->skinData->getGeometryData());
+	        	    $out->putString($entry->skinData->getSkinId());
+                    $out->putString($entry->skinData->getSkinImage()->getData());
+                    $out->putString($entry->skinData->getCapeImage()->getData());
+                    $out->putString($entry->skinData->getGeometryName());
+                    $out->putString($entry->skinData->getGeometryData());
 				}
 
 				$out->putString($entry->xboxUserId);
