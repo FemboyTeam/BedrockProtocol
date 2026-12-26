@@ -142,7 +142,10 @@ final class ClientData{
 	/** @required */
 	public string $SkinData;
 
-	/** @required */
+	/** < ProtocolInfo::PROTOCOL_V1_13_0_1 */
+	public string $SkinGeometry;
+
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public string $SkinGeometryData;
 
 	/** >= ProtocolInfo::PROTOCOL_V1_17_30 */

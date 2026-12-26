@@ -108,7 +108,7 @@ final class ClientDataToSkinDataHelper{
 	            self::safeB64Decode($clientData->SkinData, "SkinData"),
 	            self::safeB64Decode($clientData->CapeData, "CapeData"),
 	            $clientData->SkinGeometryName,
-	            self::safeB64Decode($clientData->SkinGeometryData, "SkinGeometryData")
+	            self::safeB64Decode($clientData->SkinGeometry, "SkinGeometry")
 	        );
 
 	        $skinData->setPremium($clientData->PremiumSkin);
