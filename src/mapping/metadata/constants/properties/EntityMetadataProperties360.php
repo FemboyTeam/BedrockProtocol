@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties;
 
-final class EntityMetadataProperties390{
+final class EntityMetadataProperties360{
 
 	private function __construct(){
 		//NOOP
