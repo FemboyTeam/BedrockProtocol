@@ -85,9 +85,9 @@ class MoveActorDeltaPacket extends DataPacket implements ClientboundPacket{
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->actorRuntimeId = $in->getActorRuntimeId();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	$this->flags = $in->getLShort();
+			$this->flags = $in->getLShort();
 		}else{
-		    $this->flags = $in->getByte();
+			$this->flags = $in->getByte();
 		}
 		$this->xPos = $this->maybeReadCoord(self::FLAG_HAS_X, $in);
 		$this->yPos = $this->maybeReadCoord(self::FLAG_HAS_Y, $in);
@@ -116,9 +116,9 @@ class MoveActorDeltaPacket extends DataPacket implements ClientboundPacket{
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putActorRuntimeId($this->actorRuntimeId);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	$out->putLShort($this->flags);
+			$out->putLShort($this->flags);
 		}else{
-		    $out->putByte($this->flags);
+			$out->putByte($this->flags);
 		}
 		$this->maybeWriteCoord(self::FLAG_HAS_X, $this->xPos, $out);
 		$this->maybeWriteCoord(self::FLAG_HAS_Y, $this->yPos, $out);

@@ -59,61 +59,61 @@ final class ClientDataToSkinDataHelper{
 	 * @throws \InvalidArgumentException
 	 */
 	public static function fromClientData(ClientData $clientData, int $protocol) : SkinData{
-	    if($protocol >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	/** @var SkinAnimation[] $animations */
-	    	$animations = [];
-	    	foreach($clientData->AnimatedImageData as $k => $animation){
-		    	$animations[] = new SkinAnimation(
-			    	new SkinImage(
-				    	$animation->ImageHeight,
-				    	$animation->ImageWidth,
-				    	self::safeB64Decode($animation->Image, "AnimatedImageData.$k.Image")
-			    	),
-			    	$animation->Type,
-			    	$animation->Frames,
-			    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_100_60 ? $animation->AnimationExpression : 0
-		    	);
-	    	}
+		if($protocol >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+			/** @var SkinAnimation[] $animations */
+			$animations = [];
+			foreach($clientData->AnimatedImageData as $k => $animation){
+				$animations[] = new SkinAnimation(
+					new SkinImage(
+						$animation->ImageHeight,
+						$animation->ImageWidth,
+						self::safeB64Decode($animation->Image, "AnimatedImageData.$k.Image")
+					),
+					$animation->Type,
+					$animation->Frames,
+					$protocol >= ProtocolInfo::PROTOCOL_V1_16_100_60 ? $animation->AnimationExpression : 0
+				);
+			}
 
-	    	return new SkinData(
-		    	$clientData->SkinId,
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_210_54 ? $clientData->PlayFabId : "",
-		    	self::safeB64Decode($clientData->SkinResourcePatch, "SkinResourcePatch"),
-			    new SkinImage($clientData->SkinImageHeight, $clientData->SkinImageWidth, self::safeB64Decode($clientData->SkinData, "SkinData")),
-		    	$animations,
-			    new SkinImage($clientData->CapeImageHeight, $clientData->CapeImageWidth, self::safeB64Decode($clientData->CapeData, "CapeData")),
-		    	self::safeB64Decode($clientData->SkinGeometryData, "SkinGeometryData"),
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_17_30 ? self::safeB64Decode($clientData->SkinGeometryDataEngineVersion, "SkinGeometryDataEngineVersion") : "", //yes, they actually base64'd the version!
-		    	self::safeB64Decode($clientData->SkinAnimationData, "SkinAnimationData"),
-		    	$clientData->CapeId,
-		    	null,
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? $clientData->ArmSize : SkinData::ARM_SIZE_WIDE,
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? $clientData->SkinColor : "",
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? array_map(function(ClientDataPersonaSkinPiece $piece) : PersonaSkinPiece{
-		    		return new PersonaSkinPiece($piece->PieceId, $piece->PieceType, $piece->PackId, $piece->IsDefault, $piece->ProductId);
-		    	}, $clientData->PersonaPieces) : [],
-		    	$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? array_map(function(ClientDataPersonaPieceTintColor $tint) : PersonaPieceTintColor{
-			    	return new PersonaPieceTintColor($tint->PieceType, $tint->Colors);
-		    	}, $clientData->PieceTintColors) : [],
-		    	true,
-		    	$clientData->PremiumSkin,
-		    	$clientData->PersonaSkin,
-		    	$clientData->CapeOnClassicSkin,
-		    	true, //assume this is true? there's no field for it ...
-		    	$clientData->OverrideSkin ?? true,
-		    );
-	    }else{
-	        $skinData = SkinData::fromLegacy(
-	            $clientData->SkinId,
-	            self::safeB64Decode($clientData->SkinData, "SkinData"),
-	            self::safeB64Decode($clientData->CapeData, "CapeData"),
-	            $clientData->SkinGeometryName,
-	            self::safeB64Decode($clientData->SkinGeometry, "SkinGeometry")
-	        );
+			return new SkinData(
+				$clientData->SkinId,
+				$protocol >= ProtocolInfo::PROTOCOL_V1_16_210_54 ? $clientData->PlayFabId : "",
+				self::safeB64Decode($clientData->SkinResourcePatch, "SkinResourcePatch"),
+				new SkinImage($clientData->SkinImageHeight, $clientData->SkinImageWidth, self::safeB64Decode($clientData->SkinData, "SkinData")),
+				$animations,
+				new SkinImage($clientData->CapeImageHeight, $clientData->CapeImageWidth, self::safeB64Decode($clientData->CapeData, "CapeData")),
+				self::safeB64Decode($clientData->SkinGeometryData, "SkinGeometryData"),
+				$protocol >= ProtocolInfo::PROTOCOL_V1_17_30 ? self::safeB64Decode($clientData->SkinGeometryDataEngineVersion, "SkinGeometryDataEngineVersion") : "", //yes, they actually base64'd the version!
+				self::safeB64Decode($clientData->SkinAnimationData, "SkinAnimationData"),
+				$clientData->CapeId,
+				null,
+				$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? $clientData->ArmSize : SkinData::ARM_SIZE_WIDE,
+				$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? $clientData->SkinColor : "",
+				$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? array_map(function(ClientDataPersonaSkinPiece $piece) : PersonaSkinPiece{
+					return new PersonaSkinPiece($piece->PieceId, $piece->PieceType, $piece->PackId, $piece->IsDefault, $piece->ProductId);
+				}, $clientData->PersonaPieces) : [],
+				$protocol >= ProtocolInfo::PROTOCOL_V1_16_0_53 ? array_map(function(ClientDataPersonaPieceTintColor $tint) : PersonaPieceTintColor{
+					return new PersonaPieceTintColor($tint->PieceType, $tint->Colors);
+				}, $clientData->PieceTintColors) : [],
+				true,
+				$clientData->PremiumSkin,
+				$clientData->PersonaSkin,
+				$clientData->CapeOnClassicSkin,
+				true, //assume this is true? there's no field for it ...
+				$clientData->OverrideSkin ?? true,
+			);
+		}else{
+			$skinData = SkinData::fromLegacy(
+				$clientData->SkinId,
+				self::safeB64Decode($clientData->SkinData, "SkinData"),
+				self::safeB64Decode($clientData->CapeData, "CapeData"),
+				$clientData->SkinGeometryName,
+				self::safeB64Decode($clientData->SkinGeometry, "SkinGeometry")
+			);
 
-	        $skinData->setPremium($clientData->PremiumSkin);
+			$skinData->setPremium($clientData->PremiumSkin);
 
-	        return $skinData;
-	    }
+			return $skinData;
+		}
 	}
 }

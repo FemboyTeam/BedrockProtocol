@@ -132,10 +132,10 @@ final class ShapedRecipe extends RecipeWithTypeId{
 		$uuid = $in->getUUID();
 		$block = $in->getString();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-	    	$priority = $in->getVarInt();
-	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-		    	$recipeNetId = $in->readGenericTypeNetworkId();
-	    	}
+			$priority = $in->getVarInt();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+				$recipeNetId = $in->readGenericTypeNetworkId();
+			}
 		}
 
 		return new self($recipeType, $recipeId, $input, $output, $uuid, $block, $priority ?? 0, $recipeNetId ?? 0);
@@ -159,10 +159,10 @@ final class ShapedRecipe extends RecipeWithTypeId{
 		$out->putUUID($this->uuid);
 		$out->putString($this->blockName);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-	    	$out->putVarInt($this->priority);
-		    if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-		    	$out->writeGenericTypeNetworkId($this->recipeNetId);
-		    }
+			$out->putVarInt($this->priority);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+				$out->writeGenericTypeNetworkId($this->recipeNetId);
+			}
 		}
 	}
 }

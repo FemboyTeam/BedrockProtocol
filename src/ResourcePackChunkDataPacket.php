@@ -61,9 +61,9 @@ class ResourcePackChunkDataPacket extends DataPacket implements ClientboundPacke
 		$this->chunkIndex = $in->getLInt();
 		$this->offset = $in->getLLong();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	$this->data = $in->getString();
+			$this->data = $in->getString();
 		}else{
-		    $this->data = $in->get($in->getLInt());
+			$this->data = $in->get($in->getLInt());
 		}
 	}
 
@@ -72,10 +72,10 @@ class ResourcePackChunkDataPacket extends DataPacket implements ClientboundPacke
 		$out->putLInt($this->chunkIndex);
 		$out->putLLong($this->offset);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	$out->putString($this->data);
+			$out->putString($this->data);
 		}else{
-		    $out->putLInt(strlen($this->data));
-		    $out->put($this->data);
+			$out->putLInt(strlen($this->data));
+			$out->put($this->data);
 		}
 	}
 

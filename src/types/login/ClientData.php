@@ -50,13 +50,13 @@ final class ClientData{
 	/** @required */
 	public string $CapeData;
 
-    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public string $CapeId;
 
-    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $CapeImageHeight;
 
-    /** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
+	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */
 	public int $CapeImageWidth;
 
 	/** >= ProtocolInfo::PROTOCOL_V1_13_0_1 */

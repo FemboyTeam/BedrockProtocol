@@ -534,7 +534,7 @@ trait PacketTranslatorDefaultImplTrait{
 	}
 
 	public function translateVideoStreamConnect(VideoStreamConnectPacket $packet) : ?VideoStreamConnectPacket{
-	    return $packet;
+		return $packet;
 	}
 
 	public function translateAddEntity(AddEntityPacket $packet) : ?AddEntityPacket{

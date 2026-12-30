@@ -34,8 +34,8 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
-use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
+use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use function count;
 
 class PlayerListPacket extends DataPacket implements ClientboundPacket{
@@ -85,34 +85,34 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->username = $in->getString();
 
 				if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
-				    $skinId = $in->getString();
-				    $skinData = $in->getString();
-				    $capeData = $in->getString();
-				    $skinGeometryName = $in->getString();
-				    $skinGeometryData = $in->getString();
+					$skinId = $in->getString();
+					$skinData = $in->getString();
+					$capeData = $in->getString();
+					$skinGeometryName = $in->getString();
+					$skinGeometryData = $in->getString();
 
-				    $entry->skinData = SkinData::fromLegacy(
-				        $skinId,
-				        $skinData,
-				        $capeData,
-				        $skinGeometryName,
-				        $skinGeometryData
-				    );
+					$entry->skinData = SkinData::fromLegacy(
+						$skinId,
+						$skinData,
+						$capeData,
+						$skinGeometryName,
+						$skinGeometryData
+					);
 				}
 
 				$entry->xboxUserId = $in->getString();
 				$entry->platformChatId = $in->getString();
 
 				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			        	$entry->buildPlatform = $in->getLInt();
-			    	}
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+						$entry->buildPlatform = $in->getLInt();
+					}
 
-			    	$entry->skinData = $in->getSkin();
-			    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			        	$entry->isTeacher = $in->getBool();
-				        $entry->isHost = $in->getBool();
-			    	}
+					$entry->skinData = $in->getSkin();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+						$entry->isTeacher = $in->getBool();
+						$entry->isHost = $in->getBool();
+					}
 				}
 			}else{
 				$entry->uuid = $in->getUUID();
@@ -140,27 +140,27 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$out->putString($entry->username);
 
 				if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
-	        	    $out->putString($entry->skinData->getSkinId());
-                    $out->putString($entry->skinData->getSkinImage()->getData());
-                    $out->putString($entry->skinData->getCapeImage()->getData());
-                    $out->putString($entry->skinData->getGeometryName());
-                    $out->putString($entry->skinData->getGeometryData());
+					$out->putString($entry->skinData->getSkinId());
+					$out->putString($entry->skinData->getSkinImage()->getData());
+					$out->putString($entry->skinData->getCapeImage()->getData());
+					$out->putString($entry->skinData->getGeometryName());
+					$out->putString($entry->skinData->getGeometryData());
 				}
 
 				$out->putString($entry->xboxUserId);
 				$out->putString($entry->platformChatId);
 
 				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			        	$out->putLInt($entry->buildPlatform);
-			    	}
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+						$out->putLInt($entry->buildPlatform);
+					}
 
-			    	$out->putSkin($entry->skinData);
+					$out->putSkin($entry->skinData);
 
-			    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			        	$out->putBool($entry->isTeacher);
-			        	$out->putBool($entry->isHost);
-			    	}
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+						$out->putBool($entry->isTeacher);
+						$out->putBool($entry->isHost);
+					}
 				}
 			}else{
 				$out->putUUID($entry->uuid);

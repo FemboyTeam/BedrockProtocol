@@ -66,10 +66,10 @@ final class ItemStackResponse{
 
 	public static function read(PacketSerializer $in) : self{
 		$result = $in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60 ?
-		    $in->getByte() :
-		    ($in->getBool() ?
-		        self::RESULT_OK :
-		        self::RESULT_ERROR);
+			$in->getByte() :
+			($in->getBool() ?
+				self::RESULT_OK :
+				self::RESULT_ERROR);
 
 		$requestId = $in->readGenericTypeNetworkId();
 		$containerInfos = [];

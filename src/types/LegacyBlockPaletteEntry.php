@@ -44,5 +44,5 @@ final class LegacyBlockPaletteEntry{
 
 	public function getMetadata() : int{ return $this->metadata; }
 
-    public function getLegacyId() : int{ return $this->legacyId; }
+	public function getLegacyId() : int{ return $this->legacyId; }
 }

@@ -160,7 +160,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 
 		$this->deviceId = $in->getString();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-	    	$this->buildPlatform = $in->getLInt();
+			$this->buildPlatform = $in->getLInt();
 		}
 	}
 
@@ -199,7 +199,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 
 		$out->putString($this->deviceId);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-	    	$out->putLInt($this->buildPlatform);
+			$out->putLInt($this->buildPlatform);
 		}
 	}
 

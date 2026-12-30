@@ -135,9 +135,9 @@ final class LevelSettings{
 		}
 		$this->time = $in->getVarInt();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-		    $this->eduEditionOffer = $in->getVarInt();
+			$this->eduEditionOffer = $in->getVarInt();
 		}else{
-		    $this->eduMode = $in->getBool();
+			$this->eduMode = $in->getBool();
 		}
 		$this->hasEduFeaturesEnabled = $in->getBool();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
@@ -167,33 +167,33 @@ final class LevelSettings{
 		$this->isFromWorldTemplate = $in->getBool();
 		$this->isWorldTemplateOptionLocked = $in->getBool();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-	    	$this->onlySpawnV1Villagers = $in->getBool();
-	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-		        if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-		        	$this->disablePersona = $in->getBool();
-		        	$this->disableCustomSkins = $in->getBool();
-		        	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_60){
-			        	$this->muteEmoteAnnouncements = $in->getBool();
-		        	}
-	        	}
-	        	$this->vanillaVersion = $in->getString();
-	        	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-		        	$this->limitedWorldWidth = $in->getLInt();
-		        	$this->limitedWorldLength = $in->getLInt();
-		        	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
-			            $this->isNewNether = $in->getBool();
-		            	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
-			            	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
-				            	$this->eduSharedUriResource = EducationUriResource::read($in);
-			            	}
-			            	$this->experimentalGameplayOverride = $in->readOptional(\Closure::fromCallable([$in, 'getBool']));
-			            	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-				            	$this->chatRestrictionLevel = $in->getByte();
-				            	$this->disablePlayerInteractions = $in->getBool();
-			            	}
-		            	}
-			    	}
-		    	}
+			$this->onlySpawnV1Villagers = $in->getBool();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+					$this->disablePersona = $in->getBool();
+					$this->disableCustomSkins = $in->getBool();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_60){
+						$this->muteEmoteAnnouncements = $in->getBool();
+					}
+				}
+				$this->vanillaVersion = $in->getString();
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$this->limitedWorldWidth = $in->getLInt();
+					$this->limitedWorldLength = $in->getLInt();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+						$this->isNewNether = $in->getBool();
+						if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
+							if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
+								$this->eduSharedUriResource = EducationUriResource::read($in);
+							}
+							$this->experimentalGameplayOverride = $in->readOptional(\Closure::fromCallable([$in, 'getBool']));
+							if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+								$this->chatRestrictionLevel = $in->getByte();
+								$this->disablePlayerInteractions = $in->getBool();
+							}
+						}
+					}
+				}
 			}
 		}
 	}
@@ -221,9 +221,9 @@ final class LevelSettings{
 		}
 		$out->putVarInt($this->time);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-	    	$out->putVarInt($this->eduEditionOffer);
+			$out->putVarInt($this->eduEditionOffer);
 		}else{
-		    $out->putBool($this->eduMode);
+			$out->putBool($this->eduMode);
 		}
 		$out->putBool($this->hasEduFeaturesEnabled);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
@@ -253,32 +253,32 @@ final class LevelSettings{
 		$out->putBool($this->isFromWorldTemplate);
 		$out->putBool($this->isWorldTemplateOptionLocked);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-	    	$out->putBool($this->onlySpawnV1Villagers);
-	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-		        if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-		        	$out->putBool($this->disablePersona);
-		        	$out->putBool($this->disableCustomSkins);
-		        	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_60){
-			        	$out->putBool($this->muteEmoteAnnouncements);
-			        }
-	        	}
-		        $out->putString($this->vanillaVersion);
-		        if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-			        $out->putLInt($this->limitedWorldWidth);
-		        	$out->putLInt($this->limitedWorldLength);
-		        	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
-		            	$out->putBool($this->isNewNether);
-		            	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
-			            	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
-				            	($this->eduSharedUriResource ?? new EducationUriResource("", ""))->write($out);
-			            	}
-			            	$out->writeOptional($this->experimentalGameplayOverride, \Closure::fromCallable([$out, 'putBool']));
-			            	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-				            	$out->putByte($this->chatRestrictionLevel);
-				            	$out->putBool($this->disablePlayerInteractions);
-			            	}
-			        	}
-			    	}
+			$out->putBool($this->onlySpawnV1Villagers);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+					$out->putBool($this->disablePersona);
+					$out->putBool($this->disableCustomSkins);
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_60){
+						$out->putBool($this->muteEmoteAnnouncements);
+					}
+				}
+				$out->putString($this->vanillaVersion);
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$out->putLInt($this->limitedWorldWidth);
+					$out->putLInt($this->limitedWorldLength);
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_51){
+						$out->putBool($this->isNewNether);
+						if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_64){
+							if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_30){
+								($this->eduSharedUriResource ?? new EducationUriResource("", ""))->write($out);
+							}
+							$out->writeOptional($this->experimentalGameplayOverride, \Closure::fromCallable([$out, 'putBool']));
+							if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+								$out->putByte($this->chatRestrictionLevel);
+								$out->putBool($this->disablePlayerInteractions);
+							}
+						}
+					}
 				}
 			}
 		}

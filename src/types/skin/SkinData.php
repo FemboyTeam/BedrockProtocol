@@ -40,8 +40,8 @@ use function is_array;
 use function is_string;
 
 class SkinData{
-    public const GEOMETRY_CUSTOM = "geometry.humanoid.custom";
-    public const GEOMETRY_CUSTOM_SLIM = "geometry.humanoid.customSlim";
+	public const GEOMETRY_CUSTOM = "geometry.humanoid.custom";
+	public const GEOMETRY_CUSTOM_SLIM = "geometry.humanoid.customSlim";
 
 	public const ARM_SIZE_SLIM = "slim";
 	public const ARM_SIZE_WIDE = "wide";
@@ -82,48 +82,48 @@ class SkinData{
 		$this->fullSkinId = $fullSkinId ?? Uuid::uuid4()->toString();
 	}
 
-    public static function fromLegacy(
-        string $skinId,
-        string $skinData,
-        string $capeData,
-        string $geometryName,
-        string $geometryData
-    ) : self{
-        return new self(
-            $skinId,
-            "",
-            '{"geometry":{"default":"' . ($geometryName === "" ?
-                self::GEOMETRY_CUSTOM :
-                $geometryName
-            ) . '"}}',
-            SkinImage::fromLegacy($skinData),
-            [],
-            $capeData === "" ?
-                new SkinImage(0, 0, "") :
-                SkinImage::fromLegacy($capeData),
-            $geometryData
-        );
-    }
+	public static function fromLegacy(
+		string $skinId,
+		string $skinData,
+		string $capeData,
+		string $geometryName,
+		string $geometryData
+	) : self{
+		return new self(
+			$skinId,
+			"",
+			'{"geometry":{"default":"' . ($geometryName === "" ?
+				self::GEOMETRY_CUSTOM :
+				$geometryName
+			) . '"}}',
+			SkinImage::fromLegacy($skinData),
+			[],
+			$capeData === "" ?
+				new SkinImage(0, 0, "") :
+				SkinImage::fromLegacy($capeData),
+			$geometryData
+		);
+	}
 
-    public function getGeometryName() : string{
-        try{
+	public function getGeometryName() : string{
+		try{
 			$decodedResourcePatch = (new CommentedJsonDecoder())->decode($this->resourcePatch);
 		}catch(\RuntimeException $e){
 			return self::GEOMETRY_CUSTOM;
 		}
 
-        if(
-            !is_array($decodedResourcePatch) ||
-            !isset($decodedResourcePatch["geometry"]) ||
-            !is_array($decodedResourcePatch["geometry"]) ||
-            !isset($decodedResourcePatch["geometry"]["default"]) ||
-            !is_string($decodedResourcePatch["geometry"]["default"])
-        ){
-            return self::GEOMETRY_CUSTOM;
-        }
+		if(
+			!is_array($decodedResourcePatch) ||
+			!isset($decodedResourcePatch["geometry"]) ||
+			!is_array($decodedResourcePatch["geometry"]) ||
+			!isset($decodedResourcePatch["geometry"]["default"]) ||
+			!is_string($decodedResourcePatch["geometry"]["default"])
+		){
+			return self::GEOMETRY_CUSTOM;
+		}
 
-        return $decodedResourcePatch["geometry"]["default"];
-    }
+		return $decodedResourcePatch["geometry"]["default"];
+	}
 
 	public function getSkinId() : string{
 		return $this->skinId;

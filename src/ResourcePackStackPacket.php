@@ -82,11 +82,11 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 			$this->isExperimental = $in->getBool();
 		}
 
-        if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-	    	$this->baseGameVersion = $in->getString();
-	    	if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-		    	$this->experiments = Experiments::read($in);
-	    	}
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			$this->baseGameVersion = $in->getString();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+				$this->experiments = Experiments::read($in);
+			}
 		}
 	}
 
@@ -107,11 +107,11 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 			$out->putBool($this->isExperimental);
 		}
 
-        if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-	    	$out->putString($this->baseGameVersion);
-	    	if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-		    	$this->experiments->write($out);
-	    	}
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+			$out->putString($this->baseGameVersion);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+				$this->experiments->write($out);
+			}
 		}
 	}
 

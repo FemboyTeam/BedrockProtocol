@@ -67,7 +67,7 @@ final class DeprecatedCraftingResultsStackRequestAction extends ItemStackRequest
 			$results[] = $in->getItemStackWithoutStackId();
 		}
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_63){
-	    	$iterations = $in->getByte();
+			$iterations = $in->getByte();
 		}
 		return new self($results, $iterations ?? 0);
 	}
@@ -78,7 +78,7 @@ final class DeprecatedCraftingResultsStackRequestAction extends ItemStackRequest
 			$out->putItemStackWithoutStackId($result);
 		}
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_0_63){
-	    	$out->putByte($this->iterations);
+			$out->putByte($this->iterations);
 		}
 	}
 }

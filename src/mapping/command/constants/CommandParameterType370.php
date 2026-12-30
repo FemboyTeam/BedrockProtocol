@@ -39,25 +39,25 @@ final class CommandParameterType370{
 	 * Basic parameter types. These must be combined with the ARG_FLAG_VALID constant.
 	 * ARG_FLAG_VALID | (type const)
 	 */
-    public const ARG_TYPE_INT = 1;
-    public const ARG_TYPE_FLOAT = 2;
-    public const ARG_TYPE_VALUE = 3;
-    public const ARG_TYPE_WILDCARD_INT = 4;
-    public const ARG_TYPE_OPERATOR = 5;
-    public const ARG_TYPE_TARGET = 6;
-    public const ARG_TYPE_WILDCARD_TARGET = 7;
+	public const ARG_TYPE_INT = 1;
+	public const ARG_TYPE_FLOAT = 2;
+	public const ARG_TYPE_VALUE = 3;
+	public const ARG_TYPE_WILDCARD_INT = 4;
+	public const ARG_TYPE_OPERATOR = 5;
+	public const ARG_TYPE_TARGET = 6;
+	public const ARG_TYPE_WILDCARD_TARGET = 7;
 
-    public const ARG_TYPE_FILEPATH = 14;
+	public const ARG_TYPE_FILEPATH = 14;
 
-    public const ARG_TYPE_STRING = 27;
+	public const ARG_TYPE_STRING = 27;
 
-    public const ARG_TYPE_POSITION = 35;
+	public const ARG_TYPE_POSITION = 35;
 
-    public const ARG_TYPE_MESSAGE = 39;
+	public const ARG_TYPE_MESSAGE = 39;
 
-    public const ARG_TYPE_RAWTEXT = 41;
+	public const ARG_TYPE_RAWTEXT = 41;
 
-    public const ARG_TYPE_JSON = 44;
+	public const ARG_TYPE_JSON = 44;
 
-    public const ARG_TYPE_COMMAND = 51;
+	public const ARG_TYPE_COMMAND = 51;
 }

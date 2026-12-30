@@ -201,7 +201,7 @@ final class ProtocolInfo extends PacketIds{
 	public const PROTOCOL_V1_14_0_1 = 390;
 	public const PROTOCOL_V1_14_0 = 389;
 
-    // 1.13
+	// 1.13
 	public const PROTOCOL_V1_13_0_16 = 388;
 	public const PROTOCOL_V1_13_0_15 = 387;
 	public const PROTOCOL_V1_13_0_12 = 386;
@@ -209,8 +209,8 @@ final class ProtocolInfo extends PacketIds{
 	public const PROTOCOL_V1_13_0_4 = 371;
 	public const PROTOCOL_V1_13_0_1 = 370;
 
-    // 1.12
-    public const PROTOCOL_V1_12_0_3 = 361;
+	// 1.12
+	public const PROTOCOL_V1_12_0_3 = 361;
 	public const PROTOCOL_V1_12_0_2 = 360;
 
 	/** Current Minecraft PE version reported by the server. This is usually the earliest currently supported version. */

@@ -44,20 +44,20 @@ final class CommandParameterType428{
 	public const ARG_TYPE_VALUE = 4;
 	public const ARG_TYPE_WILDCARD_INT = 5;
 	public const ARG_TYPE_OPERATOR = 6;
-    public const ARG_TYPE_TARGET = 7;
-    public const ARG_TYPE_WILDCARD_TARGET = 8;
+	public const ARG_TYPE_TARGET = 7;
+	public const ARG_TYPE_WILDCARD_TARGET = 8;
 
-    public const ARG_TYPE_FILEPATH = 16;
+	public const ARG_TYPE_FILEPATH = 16;
 
-    public const ARG_TYPE_STRING = 32;
+	public const ARG_TYPE_STRING = 32;
 
-    public const ARG_TYPE_POSITION = 40;
+	public const ARG_TYPE_POSITION = 40;
 
-    public const ARG_TYPE_MESSAGE = 44;
+	public const ARG_TYPE_MESSAGE = 44;
 
-    public const ARG_TYPE_RAWTEXT = 46;
+	public const ARG_TYPE_RAWTEXT = 46;
 
-    public const ARG_TYPE_JSON = 50;
+	public const ARG_TYPE_JSON = 50;
 
-    public const ARG_TYPE_COMMAND = 63;
+	public const ARG_TYPE_COMMAND = 63;
 }
