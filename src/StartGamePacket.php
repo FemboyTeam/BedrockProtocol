@@ -112,8 +112,9 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 	/**
 	 * @generate-create-func
-	 * @param BlockPaletteEntry[] $blockPalette
-	 * @param ItemTypeEntry[]     $itemTable
+	 * @param BlockPaletteEntry[]       $blockPalette
+	 * @param LegacyBlockPaletteEntry[] $legacyBlockPalette
+	 * @param ItemTypeEntry[]           $itemTable
 	 * @phpstan-param CacheableNbt<CompoundTag>     $playerActorProperties
 	 * @phpstan-param list<BlockPaletteEntry>       $blockPalette
 	 * @phpstan-param list<LegacyBlockPaletteEntry> $legacyBlockPalette
