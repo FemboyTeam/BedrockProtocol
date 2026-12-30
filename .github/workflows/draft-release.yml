@@ -6,7 +6,10 @@ name: Draft release
 on:
   # Triggers the workflow on push or pull request events but only for the master branch
   push:
-    tags: "[0-9]+.[0-9]+.[0-9]+\\+bedrock-[0-9]+.[0-9]+.[0-9]+"
+    tags: "[0-9]+\\.[0-9]+\\.[0-9]+\\+bedrock-[0-9]+\\.[0-9]+\\.[0-9]+"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -17,12 +20,14 @@ jobs:
         id: version-info
         run: |
           VERSION=${GITHUB_REF#refs/tags/}
-          echo ::set-output name=LIB_VERSION::$(echo $VERSION | cut -d '+' -f1)
-          echo ::set-output name=MC_VERSION::$(echo $VERSION | cut -d '-' -f2)
-          echo ::set-output name=TAG::$VERSION
+          {
+            echo "LIB_VERSION=$(echo "$VERSION" | cut -d '+' -f1)"
+            echo "MC_VERSION=$(echo "$VERSION" | cut -d '-' -f2)"
+            echo "TAG=$VERSION"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create draft release
-        uses: ncipollo/release-action@v1.13.0
+        uses: ncipollo/release-action@v1.21.0
         with:
           commit: ${{ github.sha }}
           draft: true
