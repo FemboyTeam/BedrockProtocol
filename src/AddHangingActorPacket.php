@@ -47,12 +47,7 @@ class AddHangingActorPacket extends DataPacket{
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(
-		int $actorUniqueId,
-		int $actorRuntimeId,
-		BlockPosition $position,
-		int $direction
-	) : self{
+	public static function create(int $actorUniqueId, int $actorRuntimeId, BlockPosition $position, int $direction) : self{
 		$result = new self;
 		$result->actorUniqueId = $actorUniqueId;
 		$result->actorRuntimeId = $actorRuntimeId;
