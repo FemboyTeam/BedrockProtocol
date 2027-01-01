@@ -33,6 +33,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\metadata;
 
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties310;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties331;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties340;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties354;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties360;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties428;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\properties\EntityMetadataProperties560;
@@ -51,7 +55,11 @@ class MetadataPropertiesMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_20_10 => EntityMetadataProperties594::class,
 		ProtocolInfo::PROTOCOL_V1_19_50 => EntityMetadataProperties560::class,
 		ProtocolInfo::PROTOCOL_V1_16_210_58 => EntityMetadataProperties428::class,
-		ProtocolInfo::PROTOCOL_V1_12_0_2 => EntityMetadataProperties360::class
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => EntityMetadataProperties360::class,
+		ProtocolInfo::PROTOCOL_V1_11_0_7 => EntityMetadataProperties354::class,
+		ProtocolInfo::PROTOCOL_V1_10_0_3 => EntityMetadataProperties340::class,
+		ProtocolInfo::PROTOCOL_V1_9_0_2 => EntityMetadataProperties331::class,
+		ProtocolInfo::PROTOCOL_V1_8_0_4 => EntityMetadataProperties310::class
 	];
 
 	public const CORE_CONSTANTS = EntityMetadataProperties::class;

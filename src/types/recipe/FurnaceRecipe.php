@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
 use pocketmine\network\mcpe\protocol\CraftingDataPacket;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 
@@ -71,9 +72,11 @@ final class FurnaceRecipe extends RecipeWithTypeId{
 			$inputData = $in->getVarInt();
 		}
 		$output = $in->getItemStackWithoutStackId();
-		$block = $in->getString();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$block = $in->getString();
+		}
 
-		return new self($typeId, $inputId, $inputData, $output, $block);
+		return new self($typeId, $inputId, $inputData, $output, $block ?? "");
 	}
 
 	public function encode(PacketSerializer $out) : void{
@@ -82,6 +85,8 @@ final class FurnaceRecipe extends RecipeWithTypeId{
 			$out->putVarInt($this->inputMeta);
 		}
 		$out->putItemStackWithoutStackId($this->result);
-		$out->putString($this->blockName);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$out->putString($this->blockName);
+		}
 	}
 }

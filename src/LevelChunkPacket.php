@@ -104,31 +104,33 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->chunkPosition = ChunkPosition::read($in);
 
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_10){
-			$subChunkCountButNotReally = $in->getUnsignedVarInt();
-			if($subChunkCountButNotReally === self::CLIENT_REQUEST_FULL_COLUMN_FAKE_COUNT){
-				$this->clientSubChunkRequestsEnabled = true;
-				$this->subChunkCount = PHP_INT_MAX;
-			}elseif($subChunkCountButNotReally === self::CLIENT_REQUEST_TRUNCATED_COLUMN_FAKE_COUNT){
-				$this->clientSubChunkRequestsEnabled = true;
-				$this->subChunkCount = $in->getLShort();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_10){
+				$subChunkCountButNotReally = $in->getUnsignedVarInt();
+				if($subChunkCountButNotReally === self::CLIENT_REQUEST_FULL_COLUMN_FAKE_COUNT){
+					$this->clientSubChunkRequestsEnabled = true;
+					$this->subChunkCount = PHP_INT_MAX;
+				}elseif($subChunkCountButNotReally === self::CLIENT_REQUEST_TRUNCATED_COLUMN_FAKE_COUNT){
+					$this->clientSubChunkRequestsEnabled = true;
+					$this->subChunkCount = $in->getLShort();
+				}else{
+					$this->clientSubChunkRequestsEnabled = false;
+					$this->subChunkCount = $subChunkCountButNotReally;
+				}
 			}else{
-				$this->clientSubChunkRequestsEnabled = false;
-				$this->subChunkCount = $subChunkCountButNotReally;
+				$this->subChunkCount = $in->getUnsignedVarInt();
 			}
-		}else{
-			$this->subChunkCount = $in->getUnsignedVarInt();
-		}
 
-		$cacheEnabled = $in->getBool();
-		if($cacheEnabled){
-			$this->usedBlobHashes = [];
-			$count = $in->getUnsignedVarInt();
-			if($count > self::MAX_BLOB_HASHES){
-				throw new PacketDecodeException("Expected at most " . self::MAX_BLOB_HASHES . " blob hashes, got " . $count);
-			}
-			for($i = 0; $i < $count; ++$i){
-				$this->usedBlobHashes[] = $in->getLLong();
+			$cacheEnabled = $in->getBool();
+			if($cacheEnabled){
+				$this->usedBlobHashes = [];
+				$count = $in->getUnsignedVarInt();
+				if($count > self::MAX_BLOB_HASHES){
+					throw new PacketDecodeException("Expected at most " . self::MAX_BLOB_HASHES . " blob hashes, got " . $count);
+				}
+				for($i = 0; $i < $count; ++$i){
+					$this->usedBlobHashes[] = $in->getLLong();
+				}
 			}
 		}
 		$this->extraPayload = $in->getString();
@@ -137,26 +139,28 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 	protected function encodePayload(PacketSerializer $out) : void{
 		$this->chunkPosition->write($out);
 
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_10){
-			if($this->clientSubChunkRequestsEnabled){
-				if($this->subChunkCount === PHP_INT_MAX){
-					$out->putUnsignedVarInt(self::CLIENT_REQUEST_FULL_COLUMN_FAKE_COUNT);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_10){
+				if($this->clientSubChunkRequestsEnabled){
+					if($this->subChunkCount === PHP_INT_MAX){
+						$out->putUnsignedVarInt(self::CLIENT_REQUEST_FULL_COLUMN_FAKE_COUNT);
+					}else{
+						$out->putUnsignedVarInt(self::CLIENT_REQUEST_TRUNCATED_COLUMN_FAKE_COUNT);
+						$out->putLShort($this->subChunkCount);
+					}
 				}else{
-					$out->putUnsignedVarInt(self::CLIENT_REQUEST_TRUNCATED_COLUMN_FAKE_COUNT);
-					$out->putLShort($this->subChunkCount);
+					$out->putUnsignedVarInt($this->subChunkCount);
 				}
 			}else{
 				$out->putUnsignedVarInt($this->subChunkCount);
 			}
-		}else{
-			$out->putUnsignedVarInt($this->subChunkCount);
-		}
 
-		$out->putBool($this->usedBlobHashes !== null);
-		if($this->usedBlobHashes !== null){
-			$out->putUnsignedVarInt(count($this->usedBlobHashes));
-			foreach($this->usedBlobHashes as $hash){
-				$out->putLLong($hash);
+			$out->putBool($this->usedBlobHashes !== null);
+			if($this->usedBlobHashes !== null){
+				$out->putUnsignedVarInt(count($this->usedBlobHashes));
+				foreach($this->usedBlobHashes as $hash){
+					$out->putLLong($hash);
+				}
 			}
 		}
 		$out->putString($this->extraPayload);

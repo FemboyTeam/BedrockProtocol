@@ -101,6 +101,10 @@ trait PacketTranslatorDefaultImplTrait{
 		return $packet;
 	}
 
+	public function translateAddHangingActor(AddHangingActorPacket $packet) : ?AddHangingActorPacket{
+		return $packet;
+	}
+
 	public function translateTakeItemActor(TakeItemActorPacket $packet) : ?TakeItemActorPacket{
 		return $packet;
 	}

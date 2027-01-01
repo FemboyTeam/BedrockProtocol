@@ -67,7 +67,11 @@ class LevelSoundEventPacket extends DataPacket implements ClientboundPacket, Ser
 	}
 
 	protected function decodePayload(PacketSerializer $in) : void{
-		$this->sound = $in->getUnsignedVarInt();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_3){
+			$this->sound = $in->getUnsignedVarInt();
+		}else{
+			$this->sound = $in->getByte();
+		}
 		$this->position = $in->getVector3();
 		$this->extraData = $in->getVarInt();
 		$this->entityType = $in->getString();
@@ -76,7 +80,11 @@ class LevelSoundEventPacket extends DataPacket implements ClientboundPacket, Ser
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
-		$out->putUnsignedVarInt($this->sound);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_3){
+			$out->putUnsignedVarInt($this->sound);
+		}else{
+			$out->putByte($this->sound);
+		}
 		$out->putVector3($this->position);
 		$out->putVarInt($this->extraData);
 		$out->putString($this->entityType);

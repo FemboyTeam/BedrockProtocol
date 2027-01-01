@@ -73,7 +73,7 @@ final class CompoundTagMetadataProperty implements MetadataProperty{
 	 * @throws PacketDecodeException
 	 */
 	public static function read(PacketSerializer $in) : self{
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
 			$nbt = $in->getNbtCompoundRoot();
 		}else{
 			$nbt = $in->getItemStackWithoutStackId()->getExtraData()->getNbt() ?? throw new \LogicException("NBT couldn't be null");
@@ -82,7 +82,7 @@ final class CompoundTagMetadataProperty implements MetadataProperty{
 	}
 
 	public function write(PacketSerializer $out) : void{
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
 			$out->put($this->value->getEncodedNbt());
 		}else{
 			$out->putItemStackWithoutStackId(new ItemStack(self::INFO_UPDATE, 0, 1, 0, new ItemStackExtraData($this->value->getRoot(), [], [])));

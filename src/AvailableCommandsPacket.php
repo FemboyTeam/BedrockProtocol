@@ -370,7 +370,9 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 				$parameter->paramName = $in->getString();
 				$parameter->paramType = $in->getLInt();
 				$parameter->isOptional = $in->getBool();
-				$parameter->flags = $in->getByte();
+				if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_10_0_3 || $in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+					$parameter->flags = $in->getByte();
+				}
 
 				if(($parameter->paramType & self::ARG_FLAG_ENUM) !== 0){
 					$index = ($parameter->paramType & 0xffff);
@@ -453,7 +455,9 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 
 				$out->putLInt($type);
 				$out->putBool($parameter->isOptional);
-				$out->putByte($parameter->flags);
+				if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_10_0_3 || $out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+					$out->putByte($parameter->flags);
+				}
 			}
 		}
 	}

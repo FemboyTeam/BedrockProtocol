@@ -64,16 +64,20 @@ class VideoStreamConnectPacket extends DataPacket implements ClientboundPacket{
 		$this->serverUri = $in->getString();
 		$this->frameSendFrequency = $in->getLFloat();
 		$this->action = $in->getByte();
-		$this->resolutionX = $in->getLInt();
-		$this->resolutionY = $in->getLInt();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$this->resolutionX = $in->getLInt();
+			$this->resolutionY = $in->getLInt();
+		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putString($this->serverUri);
 		$out->putLFloat($this->frameSendFrequency);
 		$out->putByte($this->action);
-		$out->putLInt($this->resolutionX);
-		$out->putLInt($this->resolutionY);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putLInt($this->resolutionX);
+			$out->putLInt($this->resolutionY);
+		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

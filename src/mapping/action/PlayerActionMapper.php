@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\action;
 
+use pocketmine\network\mcpe\protocol\mapping\action\constants\PlayerAction310;
 use pocketmine\network\mcpe\protocol\mapping\action\constants\PlayerAction360;
 use pocketmine\network\mcpe\protocol\mapping\action\constants\PlayerAction419;
 use pocketmine\network\mcpe\protocol\mapping\action\constants\PlayerAction428;
@@ -59,7 +60,8 @@ class PlayerActionMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_19_0 => PlayerAction527::class,
 		ProtocolInfo::PROTOCOL_V1_16_210_58 => PlayerAction428::class,
 		ProtocolInfo::PROTOCOL_V1_16_100_60 => PlayerAction419::class,
-		ProtocolInfo::PROTOCOL_V1_12_0_2 => PlayerAction360::class
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => PlayerAction360::class,
+		ProtocolInfo::PROTOCOL_V1_8_0_4 => PlayerAction310::class
 	];
 
 	public const CORE_CONSTANTS = PlayerAction::class;

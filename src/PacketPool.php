@@ -68,6 +68,7 @@ class PacketPool{
 		$this->registerPacket(new AddActorPacket());
 		$this->registerPacket(new RemoveActorPacket());
 		$this->registerPacket(new AddItemActorPacket());
+		$this->registerPacket(new AddHangingActorPacket());
 		$this->registerPacket(new TakeItemActorPacket());
 		$this->registerPacket(new MoveActorAbsolutePacket());
 		$this->registerPacket(new MovePlayerPacket());

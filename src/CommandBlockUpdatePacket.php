@@ -73,8 +73,10 @@ class CommandBlockUpdatePacket extends DataPacket implements ServerboundPacket{
 		$this->name = $in->getString();
 
 		$this->shouldTrackOutput = $in->getBool();
-		$this->tickDelay = $in->getLInt();
-		$this->executeOnFirstTick = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$this->tickDelay = $in->getLInt();
+			$this->executeOnFirstTick = $in->getBool();
+		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
@@ -94,8 +96,10 @@ class CommandBlockUpdatePacket extends DataPacket implements ServerboundPacket{
 		$out->putString($this->name);
 
 		$out->putBool($this->shouldTrackOutput);
-		$out->putLInt($this->tickDelay);
-		$out->putBool($this->executeOnFirstTick);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putLInt($this->tickDelay);
+			$out->putBool($this->executeOnFirstTick);
+		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

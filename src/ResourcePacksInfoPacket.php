@@ -74,9 +74,11 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->mustAccept = $in->getBool();
-		$this->hasScripts = $in->getBool();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
-			$this->forceServerPacks = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+			$this->hasScripts = $in->getBool();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
+				$this->forceServerPacks = $in->getBool();
+			}
 		}
 		$behaviorPackCount = $in->getLShort();
 		while($behaviorPackCount-- > 0){
@@ -100,9 +102,11 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putBool($this->mustAccept);
-		$out->putBool($this->hasScripts);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
-			$out->putBool($this->forceServerPacks);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+			$out->putBool($this->hasScripts);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_10){
+				$out->putBool($this->forceServerPacks);
+			}
 		}
 		$out->putLShort(count($this->behaviorPackEntries));
 		foreach($this->behaviorPackEntries as $entry){

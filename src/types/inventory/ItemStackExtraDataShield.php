@@ -59,21 +59,25 @@ final class ItemStackExtraDataShield extends ItemStackExtraData{
 
 	public static function read(PacketSerializer $in) : self{
 		$base = parent::read($in);
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
-			$blockingTick = $in->getLLong();
-		}else{
-			$blockingTick = $in->getVarLong();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_10_0_3){
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
+				$blockingTick = $in->getLLong();
+			}else{
+				$blockingTick = $in->getVarLong();
+			}
 		}
 
-		return new self($base->getNbt(), $base->getCanPlaceOn(), $base->getCanDestroy(), $blockingTick);
+		return new self($base->getNbt(), $base->getCanPlaceOn(), $base->getCanDestroy(), $blockingTick ?? 0);
 	}
 
 	public function write(PacketSerializer $out) : void{
 		parent::write($out);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
-			$out->putLLong($this->blockingTick);
-		}else{
-			$out->putVarLong($this->blockingTick);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_10_0_3){
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
+				$out->putLLong($this->blockingTick);
+			}else{
+				$out->putVarLong($this->blockingTick);
+			}
 		}
 	}
 

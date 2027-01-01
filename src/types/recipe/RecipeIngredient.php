@@ -33,6 +33,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStackExtraData;
+
 final class RecipeIngredient{
 	public function __construct(
 		private ?ItemDescriptor $descriptor,
@@ -40,6 +43,14 @@ final class RecipeIngredient{
 		private int $meta,
 		private int $count
 	){}
+
+	public static function fromItemStack(ItemStack $stack) : self{
+		return new self(null, $stack->getId(), $stack->getMeta(), $stack->getCount());
+	}
+
+	public function toItemStack() : ItemStack{
+		return new ItemStack($this->id, $this->meta, $this->count, 0, new ItemStackExtraData(null, [], []));
+	}
 
 	public function getDescriptor() : ?ItemDescriptor{
 		return $this->descriptor;

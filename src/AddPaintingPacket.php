@@ -35,6 +35,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
+use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
 class AddPaintingPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::ADD_PAINTING_PACKET;
@@ -61,7 +62,11 @@ class AddPaintingPacket extends DataPacket implements ClientboundPacket{
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->actorUniqueId = $in->getActorUniqueId();
 		$this->actorRuntimeId = $in->getActorRuntimeId();
-		$this->position = $in->getVector3();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$this->position = $in->getVector3();
+		}else{
+			$this->position = $in->getBlockPosition()->toVector3();
+		}
 		$this->direction = $in->getVarInt();
 		$this->title = $in->getString();
 	}
@@ -69,7 +74,11 @@ class AddPaintingPacket extends DataPacket implements ClientboundPacket{
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putActorUniqueId($this->actorUniqueId);
 		$out->putActorRuntimeId($this->actorRuntimeId);
-		$out->putVector3($this->position);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putVector3($this->position);
+		}else{
+			$out->putBlockPosition(BlockPosition::fromVector3($this->position));
+		}
 		$out->putVarInt($this->direction);
 		$out->putString($this->title);
 	}

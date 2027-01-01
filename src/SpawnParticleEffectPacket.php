@@ -61,7 +61,9 @@ class SpawnParticleEffectPacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->dimensionId = $in->getByte();
-		$this->actorUniqueId = $in->getActorUniqueId();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_0){
+			$this->actorUniqueId = $in->getActorUniqueId();
+		}
 		$this->position = $in->getVector3();
 		$this->particleName = $in->getString();
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_30){
@@ -71,7 +73,9 @@ class SpawnParticleEffectPacket extends DataPacket implements ClientboundPacket{
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putByte($this->dimensionId);
-		$out->putActorUniqueId($this->actorUniqueId);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_0){
+			$out->putActorUniqueId($this->actorUniqueId);
+		}
 		$out->putVector3($this->position);
 		$out->putString($this->particleName);
 		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_30){

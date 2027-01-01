@@ -101,6 +101,10 @@ trait PacketHandlerDefaultImplTrait{
 		return false;
 	}
 
+	public function handleAddHangingActor(AddHangingActorPacket $packet) : bool{
+		return false;
+	}
+
 	public function handleTakeItemActor(TakeItemActorPacket $packet) : bool{
 		return false;
 	}

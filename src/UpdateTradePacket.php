@@ -44,6 +44,7 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 	public int $windowType = WindowTypes::TRADING; //Mojang hardcoded this -_-
 	public int $windowSlotCount = 0; //useless, seems to be part of a standard container header
 	public int $tradeTier;
+	public int $uvarint;
 	public int $traderActorUniqueId;
 	public int $playerActorUniqueId;
 	public string $displayName;
@@ -61,6 +62,7 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		int $windowType,
 		int $windowSlotCount,
 		int $tradeTier,
+		int $uvarint,
 		int $traderActorUniqueId,
 		int $playerActorUniqueId,
 		string $displayName,
@@ -73,6 +75,7 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$result->windowType = $windowType;
 		$result->windowSlotCount = $windowSlotCount;
 		$result->tradeTier = $tradeTier;
+		$result->uvarint = $uvarint;
 		$result->traderActorUniqueId = $traderActorUniqueId;
 		$result->playerActorUniqueId = $playerActorUniqueId;
 		$result->displayName = $displayName;
@@ -86,12 +89,20 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$this->windowId = $in->getByte();
 		$this->windowType = $in->getByte();
 		$this->windowSlotCount = $in->getVarInt();
-		$this->tradeTier = $in->getVarInt();
+		if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$this->uvarint = $in->getVarInt();
+			$this->tradeTier = $in->getVarInt();
+			$this->isEconomyTrading = $in->getBool();
+		}else{
+			$this->tradeTier = $in->getVarInt();
+		}
 		$this->traderActorUniqueId = $in->getActorUniqueId();
 		$this->playerActorUniqueId = $in->getActorUniqueId();
 		$this->displayName = $in->getString();
-		$this->isV2Trading = $in->getBool();
-		$this->isEconomyTrading = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$this->isV2Trading = $in->getBool();
+			$this->isEconomyTrading = $in->getBool();
+		}
 		$this->offers = new CacheableNbt($in->getNbtCompoundRoot());
 	}
 
@@ -99,12 +110,20 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$out->putByte($this->windowId);
 		$out->putByte($this->windowType);
 		$out->putVarInt($this->windowSlotCount);
-		$out->putVarInt($this->tradeTier);
+		if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$out->putVarInt($this->uvarint); // todo:
+			$out->putVarInt($this->tradeTier);
+			$out->putBool($this->isEconomyTrading);
+		}else{
+			$out->putVarInt($this->tradeTier);
+		}
 		$out->putActorUniqueId($this->traderActorUniqueId);
 		$out->putActorUniqueId($this->playerActorUniqueId);
 		$out->putString($this->displayName);
-		$out->putBool($this->isV2Trading);
-		$out->putBool($this->isEconomyTrading);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$out->putBool($this->isV2Trading);
+			$out->putBool($this->isEconomyTrading);
+		}
 		$out->put($this->offers->getEncodedNbt());
 	}
 

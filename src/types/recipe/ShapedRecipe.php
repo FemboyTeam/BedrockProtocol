@@ -115,13 +115,18 @@ final class ShapedRecipe extends RecipeWithTypeId{
 	}
 
 	public static function decode(int $recipeType, PacketSerializer $in) : self{
-		$recipeId = $in->getString();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$recipeId = $in->getString();
+		}
 		$width = $in->getVarInt();
 		$height = $in->getVarInt();
 		$input = [];
 		for($row = 0; $row < $height; ++$row){
 			for($column = 0; $column < $width; ++$column){
-				$input[$row][$column] = $in->getRecipeIngredient();
+				$input[$row][$column] = ($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2 ?
+					$in->getRecipeIngredient() :
+					RecipeIngredient::fromItemStack($in->getItemStackWithoutStackId())
+				);
 			}
 		}
 
@@ -130,24 +135,32 @@ final class ShapedRecipe extends RecipeWithTypeId{
 			$output[] = $in->getItemStackWithoutStackId();
 		}
 		$uuid = $in->getUUID();
-		$block = $in->getString();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-			$priority = $in->getVarInt();
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-				$recipeNetId = $in->readGenericTypeNetworkId();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$block = $in->getString();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+				$priority = $in->getVarInt();
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$recipeNetId = $in->readGenericTypeNetworkId();
+				}
 			}
 		}
 
-		return new self($recipeType, $recipeId, $input, $output, $uuid, $block, $priority ?? 0, $recipeNetId ?? 0);
+		return new self($recipeType, $recipeId ?? "", $input, $output, $uuid, $block ?? "", $priority ?? 0, $recipeNetId ?? 0);
 	}
 
 	public function encode(PacketSerializer $out) : void{
-		$out->putString($this->recipeId);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putString($this->recipeId);
+		}
 		$out->putVarInt($this->getWidth());
 		$out->putVarInt($this->getHeight());
 		foreach($this->input as $row){
 			foreach($row as $ingredient){
-				$out->putRecipeIngredient($ingredient);
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+					$out->putRecipeIngredient($ingredient);
+				}else{
+					$out->putItemStackWithoutStackId($ingredient->toItemStack());
+				}
 			}
 		}
 
@@ -157,11 +170,13 @@ final class ShapedRecipe extends RecipeWithTypeId{
 		}
 
 		$out->putUUID($this->uuid);
-		$out->putString($this->blockName);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
-			$out->putVarInt($this->priority);
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-				$out->writeGenericTypeNetworkId($this->recipeNetId);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$out->putString($this->blockName);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_3){
+				$out->putVarInt($this->priority);
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$out->writeGenericTypeNetworkId($this->recipeNetId);
+				}
 			}
 		}
 	}

@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\command\constants;
 
-final class CommandParameterType360{
+final class CommandParameterType332{
 
 	/**
 	 * Basic parameter types. These must be combined with the ARG_FLAG_VALID constant.
@@ -45,18 +45,19 @@ final class CommandParameterType360{
 	public const ARG_TYPE_WILDCARD_INT = 4;
 	public const ARG_TYPE_OPERATOR = 5;
 	public const ARG_TYPE_TARGET = 6;
+	public const ARG_TYPE_WILDCARD_TARGET = 7;
 
-	public const ARG_TYPE_FILEPATH = 14;
+	public const ARG_TYPE_FILEPATH = 15;
 
-	public const ARG_TYPE_STRING = 27;
+	public const ARG_TYPE_STRING = 28;
 
-	public const ARG_TYPE_POSITION = 29;
+	public const ARG_TYPE_POSITION = 30;
 
-	public const ARG_TYPE_MESSAGE = 32;
+	public const ARG_TYPE_MESSAGE = 33;
 
-	public const ARG_TYPE_RAWTEXT = 34;
+	public const ARG_TYPE_RAWTEXT = 35;
 
-	public const ARG_TYPE_JSON = 37;
+	public const ARG_TYPE_JSON = 38;
 
-	public const ARG_TYPE_COMMAND = 44;
+	public const ARG_TYPE_COMMAND = 45;
 }

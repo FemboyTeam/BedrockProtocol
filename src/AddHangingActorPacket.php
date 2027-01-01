@@ -31,22 +31,55 @@
 
 declare(strict_types=1);
 
-namespace pocketmine\network\mcpe\protocol\mapping\text\constants;
+namespace pocketmine\network\mcpe\protocol;
 
-final class TextPacketType360{
+use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
+use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
-	private function __construct(){
-		//NOOP
+class AddHangingActorPacket extends DataPacket{
+	public const NETWORK_ID = ProtocolInfo::ADD_HANGING_ACTOR_PACKET;
+
+	public int $actorUniqueId;
+	public int $actorRuntimeId;
+	public BlockPosition $position;
+	public int $direction;
+
+	/**
+	 * @generate-create-func
+	 */
+	public static function create(
+		int $actorUniqueId,
+		int $actorRuntimeId,
+		BlockPosition $position,
+		int $direction
+	) : self{
+		$result = new self;
+		$result->actorUniqueId = $actorUniqueId;
+		$result->actorRuntimeId = $actorRuntimeId;
+		$result->position = $position;
+		$result->direction = $direction;
+		return $result;
 	}
 
-	public const TYPE_RAW = 0;
-	public const TYPE_CHAT = 1;
-	public const TYPE_TRANSLATION = 2;
-	public const TYPE_POPUP = 3;
-	public const TYPE_JUKEBOX_POPUP = 4;
-	public const TYPE_TIP = 5;
-	public const TYPE_SYSTEM = 6;
-	public const TYPE_WHISPER = 7;
-	public const TYPE_ANNOUNCEMENT = 8;
-	public const TYPE_JSON = 9;
+	protected function decodePayload(PacketSerializer $in) : void{
+		$this->actorUniqueId = $in->getActorUniqueId();
+		$this->actorRuntimeId = $in->getActorRuntimeId();
+		$this->position = $in->getBlockPosition();
+		$this->direction = $in->getVarInt();
+	}
+
+	protected function encodePayload(PacketSerializer $out) : void{
+		$out->putActorUniqueId($this->actorUniqueId);
+		$out->putActorRuntimeId($this->actorRuntimeId);
+		$out->putBlockPosition($this->position);
+		$out->putVarInt($this->direction);
+	}
+
+	public function handle(PacketHandlerInterface $handler) : bool{
+		return $handler->handleAddHangingActor($this);
+	}
+
+	public function translate(PacketTranslatorInterface $translator) : ?self{
+		return $translator->translateAddHangingActor($this);
+	}
 }

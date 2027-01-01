@@ -83,26 +83,35 @@ class ItemStackExtraData{
 
 		/** @var CompoundTag|null $compound */
 		$compound = null;
-		if($nbtLen === 0xffff){
-			$nbtDataVersion = $in->getByte();
-			if($nbtDataVersion !== 1){
-				throw new PacketDecodeException("Unexpected NBT data version $nbtDataVersion");
-			}
-			$offset = $in->getOffset();
-			try{
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
-					$reader = new LittleEndianNbtSerializer();
-				}else{
-					$reader = new NetworkNbtSerializer();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_0){
+			if($nbtLen === 0xffff){
+				$nbtDataVersion = $in->getByte();
+				if($nbtDataVersion !== 1){
+					throw new PacketDecodeException("Unexpected NBT data version $nbtDataVersion");
 				}
-				$compound = $reader->read($in->getBuffer(), $offset, 512)->mustGetCompoundTag();
+				$offset = $in->getOffset();
+				try{
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
+						$reader = new LittleEndianNbtSerializer();
+					}else{
+						$reader = new NetworkNbtSerializer();
+					}
+					$compound = $reader->read($in->getBuffer(), $offset, 512)->mustGetCompoundTag();
+				}catch(NbtDataException $e){
+					throw PacketDecodeException::wrap($e, "Failed decoding NBT root");
+				}finally{
+					$in->setOffset($offset);
+				}
+			}elseif($nbtLen !== 0){
+				throw new PacketDecodeException("Unexpected fake NBT length $nbtLen");
+			}
+		}elseif($nbtLen > 0){
+			$reader = new LittleEndianNbtSerializer();
+			try{
+				$compound = $reader->read($in->get($nbtLen))->mustGetCompoundTag();
 			}catch(NbtDataException $e){
 				throw PacketDecodeException::wrap($e, "Failed decoding NBT root");
-			}finally{
-				$in->setOffset($offset);
 			}
-		}elseif($nbtLen !== 0){
-			throw new PacketDecodeException("Unexpected fake NBT length $nbtLen");
 		}
 
 		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
@@ -130,14 +139,21 @@ class ItemStackExtraData{
 
 	public function write(PacketSerializer $out) : void{
 		if($this->nbt !== null){
-			$out->putLShort(0xffff);
-			$out->putByte(1); //TODO: NBT data version (?)
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
-				$writer = new LittleEndianNbtSerializer();
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_0){
+				$out->putLShort(0xffff);
+				$out->putByte(1); //TODO: NBT data version (?)
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_220_50){
+					$writer = new LittleEndianNbtSerializer();
+				}else{
+					$writer = new NetworkNbtSerializer();
+				}
+				$out->put($writer->write(new TreeRoot($this->nbt)));
 			}else{
-				$writer = new NetworkNbtSerializer();
+				$writer = new LittleEndianNbtSerializer();
+				$nbt = $writer->write(new TreeRoot($this->nbt));
+				$out->putLShort(strlen($nbt));
+				$out->put($nbt);
 			}
-			$out->put($writer->write(new TreeRoot($this->nbt)));
 		}else{
 			$out->putLShort(0);
 		}

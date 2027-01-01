@@ -67,6 +67,8 @@ interface PacketTranslatorInterface{
 
 	public function translateAddItemActor(AddItemActorPacket $packet) : ?AddItemActorPacket;
 
+	public function translateAddHangingActor(AddHangingActorPacket $packet) : ?AddHangingActorPacket;
+
 	public function translateTakeItemActor(TakeItemActorPacket $packet) : ?TakeItemActorPacket;
 
 	public function translateMoveActorAbsolute(MoveActorAbsolutePacket $packet) : ?MoveActorAbsolutePacket;

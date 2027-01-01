@@ -73,9 +73,11 @@ class ClientboundMapItemDataPacket extends DataPacket implements ClientboundPack
 		$this->mapId = $in->getActorUniqueId();
 		$this->type = $in->getUnsignedVarInt();
 		$this->dimensionId = $in->getByte();
-		$this->isLocked = $in->getBool();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-			$this->origin = $in->getSignedBlockPosition();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_3){
+			$this->isLocked = $in->getBool();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+				$this->origin = $in->getSignedBlockPosition();
+			}
 		}
 
 		if(($this->type & self::BITFLAG_MAP_CREATION) !== 0){
@@ -145,9 +147,11 @@ class ClientboundMapItemDataPacket extends DataPacket implements ClientboundPack
 
 		$out->putUnsignedVarInt($type);
 		$out->putByte($this->dimensionId);
-		$out->putBool($this->isLocked);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-			$out->putSignedBlockPosition($this->origin);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_3){
+			$out->putBool($this->isLocked);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+				$out->putSignedBlockPosition($this->origin);
+			}
 		}
 
 		if(($type & self::BITFLAG_MAP_CREATION) !== 0){

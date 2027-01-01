@@ -58,14 +58,18 @@ class LecternUpdatePacket extends DataPacket implements ServerboundPacket{
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->page = $in->getByte();
-		$this->totalPages = $in->getByte();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$this->totalPages = $in->getByte();
+		}
 		$this->blockPosition = $in->getBlockPosition();
 		$this->dropBook = $in->getBool();
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putByte($this->page);
-		$out->putByte($this->totalPages);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_11_0_1){
+			$out->putByte($this->totalPages);
+		}
 		$out->putBlockPosition($this->blockPosition);
 		$out->putBool($this->dropBook);
 	}

@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\resourcepacks;
 
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 
 class BehaviorPackInfoEntry{
@@ -81,7 +82,9 @@ class BehaviorPackInfoEntry{
 		$out->putString($this->encryptionKey);
 		$out->putString($this->subPackName);
 		$out->putString($this->contentId);
-		$out->putBool($this->hasScripts);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+			$out->putBool($this->hasScripts);
+		}
 	}
 
 	public static function read(PacketSerializer $in) : self{
@@ -91,7 +94,9 @@ class BehaviorPackInfoEntry{
 		$encryptionKey = $in->getString();
 		$subPackName = $in->getString();
 		$contentId = $in->getString();
-		$hasScripts = $in->getBool();
-		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts);
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+			$hasScripts = $in->getBool();
+		}
+		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts ?? false);
 	}
 }

@@ -199,7 +199,7 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_12 || $in->getProtocol() === ProtocolInfo::PROTOCOL_V1_13_0_15){
 			$this->isMovementServerAuthoritative = $in->getBool();
 			$this->correctClientMovement = $in->getBool();
-			 $this->playerMovementTolerance = $in->getLFloat();
+			$this->playerMovementTolerance = $in->getLFloat();
 		}
 
 		$this->levelId = $in->getString();
@@ -249,25 +249,31 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 			for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
 				$name = $in->getString();
 				$metadata = $in->getLShort();
-				$legacyId = $in->getLShort();
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+					$legacyId = $in->getLShort();
+				}
 
-				$this->legacyBlockPalette[] = new LegacyBlockPaletteEntry($name, $metadata, $legacyId);
+				$this->legacyBlockPalette[] = new LegacyBlockPaletteEntry($name, $metadata, $legacyId ?? 0);
 			}
 		}
 
 		$this->itemTable = [];
-		for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
-			$stringId = $in->getString();
-			$numericId = $in->getSignedLShort();
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-				$isComponentBased = $in->getBool();
-			}
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
+				$stringId = $in->getString();
+				$numericId = $in->getSignedLShort();
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+					$isComponentBased = $in->getBool();
+				}
 
-			$this->itemTable[] = new ItemTypeEntry($stringId, $numericId, $isComponentBased ?? false);
+				$this->itemTable[] = new ItemTypeEntry($stringId, $numericId, $isComponentBased ?? false);
+			}
 		}
 
 		$this->multiplayerCorrelationId = $in->getString();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
+			$this->levelSettings->onlySpawnV1Villagers = $in->getBool();
+		}elseif($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$this->enableNewInventorySystem = $in->getBool();
 			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
 				$this->serverSoftwareVersion = $in->getString();
@@ -345,21 +351,27 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 			foreach($this->legacyBlockPalette as $entry){
 				$out->putString($entry->getName());
 				$out->putLShort($entry->getMetadata());
-				$out->putLShort($entry->getLegacyId());
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+					$out->putLShort($entry->getLegacyId());
+				}
 			}
 		}
 
-		$out->putUnsignedVarInt(count($this->itemTable));
-		foreach($this->itemTable as $entry){
-			$out->putString($entry->getStringId());
-			$out->putLShort($entry->getNumericId());
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-				$out->putBool($entry->isComponentBased());
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putUnsignedVarInt(count($this->itemTable));
+			foreach($this->itemTable as $entry){
+				$out->putString($entry->getStringId());
+				$out->putLShort($entry->getNumericId());
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+					$out->putBool($entry->isComponentBased());
+				}
 			}
 		}
 
 		$out->putString($this->multiplayerCorrelationId);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+		if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
+			$out->putBool($this->levelSettings->onlySpawnV1Villagers);
+		}elseif($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
 			$out->putBool($this->enableNewInventorySystem);
 			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
 				$out->putString($this->serverSoftwareVersion);

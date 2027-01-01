@@ -34,6 +34,8 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\mapping\sound;
 
 use pocketmine\network\mcpe\protocol\mapping\ProtocolMappingTable;
+use pocketmine\network\mcpe\protocol\mapping\sound\constants\LevelSoundEvent310;
+use pocketmine\network\mcpe\protocol\mapping\sound\constants\LevelSoundEvent350;
 use pocketmine\network\mcpe\protocol\mapping\sound\constants\LevelSoundEvent360;
 use pocketmine\network\mcpe\protocol\mapping\sound\constants\LevelSoundEvent428;
 use pocketmine\network\mcpe\protocol\mapping\sound\constants\LevelSoundEvent475;
@@ -63,7 +65,9 @@ class SoundIdMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_18_10 => LevelSoundEvent486::class,
 		ProtocolInfo::PROTOCOL_V1_18_0 => LevelSoundEvent475::class,
 		ProtocolInfo::PROTOCOL_V1_16_210_58 => LevelSoundEvent428::class,
-		ProtocolInfo::PROTOCOL_V1_12_0_2 => LevelSoundEvent360::class
+		ProtocolInfo::PROTOCOL_V1_12_0_2 => LevelSoundEvent360::class,
+		ProtocolInfo::PROTOCOL_V1_11_0_1 => LevelSoundEvent350::class,
+		ProtocolInfo::PROTOCOL_V1_8_0_4 => LevelSoundEvent310::class
 	];
 
 	public const CORE_CONSTANTS = LevelSoundEvent::class;

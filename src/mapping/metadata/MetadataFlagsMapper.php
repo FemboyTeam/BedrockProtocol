@@ -33,7 +33,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\metadata;
 
-use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags360;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags310;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags340;
+use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags354;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags390;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags407;
 use pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags\EntityMetadataFlags475;
@@ -59,7 +61,9 @@ class MetadataFlagsMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_18_0 => EntityMetadataFlags475::class,
 		ProtocolInfo::PROTOCOL_V1_16_0_64 => EntityMetadataFlags407::class,
 		ProtocolInfo::PROTOCOL_V1_14_0_1 => EntityMetadataFlags390::class,
-		ProtocolInfo::PROTOCOL_V1_12_0_2 => EntityMetadataFlags360::class
+		ProtocolInfo::PROTOCOL_V1_11_0_7 => EntityMetadataFlags354::class,
+		ProtocolInfo::PROTOCOL_V1_10_0_3 => EntityMetadataFlags340::class,
+		ProtocolInfo::PROTOCOL_V1_8_0_4 => EntityMetadataFlags310::class
 	];
 
 	public const CORE_CONSTANTS = EntityMetadataFlags::class;

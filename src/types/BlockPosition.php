@@ -53,6 +53,10 @@ final class BlockPosition{
 		return new self($vector3->getFloorX(), $vector3->getFloorY(), $vector3->getFloorZ());
 	}
 
+	public function toVector3() : Vector3{
+		return new Vector3($this->x, $this->y, $this->z);
+	}
+
 	public function equals(BlockPosition $other) : bool{
 		return $this->x === $other->x && $this->y === $other->y && $this->z === $other->z;
 	}

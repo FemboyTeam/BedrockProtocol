@@ -67,6 +67,8 @@ interface PacketHandlerInterface{
 
 	public function handleAddItemActor(AddItemActorPacket $packet) : bool;
 
+	public function handleAddHangingActor(AddHangingActorPacket $packet) : bool;
+
 	public function handleTakeItemActor(TakeItemActorPacket $packet) : bool;
 
 	public function handleMoveActorAbsolute(MoveActorAbsolutePacket $packet) : bool;

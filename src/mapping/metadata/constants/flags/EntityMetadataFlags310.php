@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags;
 
-final class EntityMetadataFlags360{
+final class EntityMetadataFlags310{
 
 	private function __construct(){
 		//NOOP
@@ -109,21 +109,4 @@ final class EntityMetadataFlags360{
 	public const IN_SCAFFOLDING = 68;
 	public const OVER_SCAFFOLDING = 69;
 	public const FALL_THROUGH_SCAFFOLDING = 70;
-	public const BLOCKING = 71; //shield
-	public const TRANSITION_BLOCKING = 72;
-	public const BLOCKED_USING_SHIELD = 73;
-	public const BLOCKED_USING_DAMAGED_SHIELD = 74;
-	public const SLEEPING = 75;
-	public const WANTS_TO_WAKE = 76;
-	public const TRADE_INTEREST = 77;
-	public const DOOR_BREAKER = 78; //...
-	public const BREAKING_OBSTRUCTION = 79;
-	public const DOOR_OPENER = 80; //...
-	public const ILLAGER_CAPTAIN = 81;
-	public const STUNNED = 82;
-	public const ROARING = 83;
-	public const DELAYED_ATTACKING = 84;
-	public const AVOIDING_MOBS = 85;
-	public const FACING_TARGET_TO_RANGE_ATTACK = 86;
-	public const HIDDEN_WHEN_INVISIBLE = 87; //??????????????????
 }

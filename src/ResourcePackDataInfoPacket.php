@@ -76,8 +76,10 @@ class ResourcePackDataInfoPacket extends DataPacket implements ClientboundPacket
 		$this->chunkCount = $in->getLInt();
 		$this->compressedPackSize = $in->getLLong();
 		$this->sha256 = $in->getString();
-		$this->isPremium = $in->getBool();
-		$this->packType = $in->getByte();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$this->isPremium = $in->getBool();
+			$this->packType = $in->getByte();
+		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
@@ -86,8 +88,10 @@ class ResourcePackDataInfoPacket extends DataPacket implements ClientboundPacket
 		$out->putLInt($this->chunkCount);
 		$out->putLLong($this->compressedPackSize);
 		$out->putString($this->sha256);
-		$out->putBool($this->isPremium);
-		$out->putByte($this->packType);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+			$out->putBool($this->isPremium);
+			$out->putByte($this->packType);
+		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

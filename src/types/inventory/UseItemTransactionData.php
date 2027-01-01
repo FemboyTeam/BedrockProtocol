@@ -35,6 +35,7 @@ namespace pocketmine\network\mcpe\protocol\types\inventory;
 
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
@@ -97,7 +98,9 @@ class UseItemTransactionData extends TransactionData{
 		$this->itemInHand = ItemStackWrapper::read($stream);
 		$this->playerPosition = $stream->getVector3();
 		$this->clickPosition = $stream->getVector3();
-		$this->blockRuntimeId = $stream->getUnsignedVarInt();
+		if($stream->getProtocol() >= ProtocolInfo::PROTOCOL_V1_10_0_3){
+			$this->blockRuntimeId = $stream->getUnsignedVarInt();
+		}
 	}
 
 	protected function encodeData(PacketSerializer $stream) : void{
@@ -108,7 +111,9 @@ class UseItemTransactionData extends TransactionData{
 		$this->itemInHand->write($stream);
 		$stream->putVector3($this->playerPosition);
 		$stream->putVector3($this->clickPosition);
-		$stream->putUnsignedVarInt($this->blockRuntimeId);
+		if($stream->getProtocol() >= ProtocolInfo::PROTOCOL_V1_10_0_3){
+			$stream->putUnsignedVarInt($this->blockRuntimeId);
+		}
 	}
 
 	/**

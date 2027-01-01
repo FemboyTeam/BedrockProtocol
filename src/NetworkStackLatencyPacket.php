@@ -61,12 +61,16 @@ class NetworkStackLatencyPacket extends DataPacket implements ClientboundPacket,
 
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->timestamp = $in->getLLong();
-		$this->needResponse = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_3){
+			$this->needResponse = $in->getBool();
+		}
 	}
 
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putLLong($this->timestamp);
-		$out->putBool($this->needResponse);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_3){
+			$out->putBool($this->needResponse);
+		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
