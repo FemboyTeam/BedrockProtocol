@@ -74,7 +74,7 @@ final class ClientData{
 	/** @required */
 	public int $DefaultInputMode;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_6_0_8 */
 	public string $DeviceId;
 
 	/** @required */
@@ -124,7 +124,7 @@ final class ClientData{
 	/** >= ProtocolInfo::PROTOCOL_V1_16_210_54 */
 	public string $PlayFabId;
 
-	/** @required */
+	/** >= ProtocolInfo::PROTOCOL_V1_2_20_1 */
 	public bool $PremiumSkin = false;
 
 	/** @required */
