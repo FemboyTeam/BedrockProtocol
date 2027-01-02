@@ -80,15 +80,25 @@ abstract class DataPacket implements Packet{
 	 * @throws PacketDecodeException
 	 */
 	protected function decodeHeader(PacketSerializer $in) : void{
-		$header = $in->getUnsignedVarInt();
-		$networkPid = $header & self::PID_MASK;
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$header = $in->getUnsignedVarInt();
+			$networkPid = $header & self::PID_MASK;
+			$senderSubId = ($header >> self::SENDER_SUBCLIENT_ID_SHIFT) & self::SUBCLIENT_ID_MASK;
+			$recipientSubId = ($header >> self::RECIPIENT_SUBCLIENT_ID_SHIFT) & self::SUBCLIENT_ID_MASK;
+		}else{
+			$networkPid = $in->getByte() & self::PID_MASK;
+			$senderSubId = $in->getByte();
+			$recipientSubId = $in->getByte();
+		}
+
 		$pid = PacketIdMapper::getInstance($in->getProtocol())->networkToCore($networkPid);
 		if($pid !== static::NETWORK_ID){
 			//TODO: this means a logical error in the code, but how to prevent it from happening?
 			throw new PacketDecodeException("Expected " . static::NETWORK_ID . " for packet ID, got " . ($pid === null ? "unmapped packet ID $networkPid" : $pid));
 		}
-		$this->senderSubId = ($header >> self::SENDER_SUBCLIENT_ID_SHIFT) & self::SUBCLIENT_ID_MASK;
-		$this->recipientSubId = ($header >> self::RECIPIENT_SUBCLIENT_ID_SHIFT) & self::SUBCLIENT_ID_MASK;
+
+		$this->senderSubId = $senderSubId;
+		$this->recipientSubId = $recipientSubId;
 
 	}
 
@@ -106,11 +116,19 @@ abstract class DataPacket implements Packet{
 	}
 
 	protected function encodeHeader(PacketSerializer $out) : void{
-		$out->putUnsignedVarInt(
-			(PacketIdMapper::getInstance($out->getProtocol())->coreToNetwork(static::NETWORK_ID) ?? throw new \LogicException("Failed to get mapped network packet ID for " . static::class . " (protocol " . $out->getProtocol() . ")")) |
-			($this->senderSubId << self::SENDER_SUBCLIENT_ID_SHIFT) |
-			($this->recipientSubId << self::RECIPIENT_SUBCLIENT_ID_SHIFT)
-		);
+		$packetId = PacketIdMapper::getInstance($out->getProtocol())->coreToNetwork(static::NETWORK_ID) ?? throw new \LogicException("Failed to get mapped network packet ID for " . static::class . " (protocol " . $out->getProtocol() . ")");
+
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$out->putUnsignedVarInt(
+				($packetId) |
+				($this->senderSubId << self::SENDER_SUBCLIENT_ID_SHIFT) |
+				($this->recipientSubId << self::RECIPIENT_SUBCLIENT_ID_SHIFT)
+			);
+		}else{
+			$out->putByte($packetId);
+			$out->putByte($this->senderSubId);
+			$out->putByte($this->recipientSubId);
+		}
 	}
 
 	/**

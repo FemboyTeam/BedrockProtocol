@@ -31,39 +31,63 @@
 
 declare(strict_types=1);
 
-namespace pocketmine\network\mcpe\protocol\mapping\action\constants;
+namespace pocketmine\network\mcpe\protocol\mapping\metadata\constants\flags;
 
-final class PlayerAction310{
+final class EntityMetadataFlags261{
+
 	private function __construct(){
 		//NOOP
 	}
 
-	public const START_BREAK = 0;
-	public const ABORT_BREAK = 1;
-	public const STOP_BREAK = 2;
-	public const GET_UPDATED_BLOCK = 3;
-	public const DROP_ITEM = 4;
-	public const START_SLEEPING = 5;
-	public const STOP_SLEEPING = 6;
-	public const RESPAWN = 7;
-	public const JUMP = 8;
-	public const START_SPRINT = 9;
-	public const STOP_SPRINT = 10;
-	public const START_SNEAK = 11;
-	public const STOP_SNEAK = 12;
-	public const DIMENSION_CHANGE_REQUEST = 13; //sent when dying in different dimension
-	public const DIMENSION_CHANGE_ACK = 14; //sent when spawning in a different dimension to tell the server we spawned
-	public const START_GLIDE = 15;
-	public const STOP_GLIDE = 16;
-	public const BUILD_DENIED = 17;
-	public const CRACK_BLOCK = 18;
-	public const CHANGE_SKIN = 19;
-	public const SET_ENCHANTMENT_SEED = 20; //no longer used
-	public const START_SWIMMING = 21;
-	public const STOP_SWIMMING = 22;
-	public const START_SPIN_ATTACK = 23;
-	public const STOP_SPIN_ATTACK = 24;
-
-	//Backwards compatibility (blame @dktapps)
-	public const CRACK_BREAK = 18;
+	public const ONFIRE = 0;
+	public const SNEAKING = 1;
+	public const RIDING = 2;
+	public const SPRINTING = 3;
+	public const ACTION = 4;
+	public const INVISIBLE = 5;
+	public const TEMPTED = 6;
+	public const INLOVE = 7;
+	public const SADDLED = 8;
+	public const POWERED = 9;
+	public const IGNITED = 10;
+	public const BABY = 11;
+	public const CONVERTING = 12;
+	public const CRITICAL = 13;
+	public const CAN_SHOW_NAMETAG = 14;
+	public const ALWAYS_SHOW_NAMETAG = 15;
+	public const IMMOBILE = 16, NO_AI = 16;
+	public const SILENT = 17;
+	public const WALLCLIMBING = 18;
+	public const CAN_CLIMB = 19;
+	public const SWIMMER = 20;
+	public const CAN_FLY = 21;
+	public const WALKER = 22;
+	public const RESTING = 23;
+	public const SITTING = 24;
+	public const ANGRY = 25;
+	public const INTERESTED = 26;
+	public const CHARGED = 27;
+	public const TAMED = 28;
+	public const LEASHED = 29;
+	public const SHEARED = 30;
+	public const GLIDING = 31;
+	public const ELDER = 32;
+	public const MOVING = 33;
+	public const BREATHING = 34;
+	public const CHESTED = 35;
+	public const STACKABLE = 36;
+	public const SHOWBASE = 37;
+	public const REARING = 38;
+	public const VIBRATING = 39;
+	public const IDLING = 40;
+	public const EVOKER_SPELL = 41;
+	public const CHARGE_ATTACK = 42;
+	public const WASD_CONTROLLED = 43;
+	public const CAN_POWER_JUMP = 44;
+	public const LINGER = 45;
+	public const HAS_COLLISION = 46;
+	public const AFFECTED_BY_GRAVITY = 47;
+	public const FIRE_IMMUNE = 48;
+	public const DANCING = 49;
+	public const ENCHANTED = 50;
 }

@@ -74,7 +74,9 @@ class LevelSoundEventPacket extends DataPacket implements ClientboundPacket, Ser
 		}
 		$this->position = $in->getVector3();
 		$this->extraData = $in->getVarInt();
-		$this->entityType = $in->getString();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+			$this->entityType = $in->getString();
+		}
 		$this->isBabyMob = $in->getBool();
 		$this->disableRelativeVolume = $in->getBool();
 	}
@@ -87,7 +89,9 @@ class LevelSoundEventPacket extends DataPacket implements ClientboundPacket, Ser
 		}
 		$out->putVector3($this->position);
 		$out->putVarInt($this->extraData);
-		$out->putString($this->entityType);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+			$out->putString($this->entityType);
+		}
 		$out->putBool($this->isBabyMob);
 		$out->putBool($this->disableRelativeVolume);
 	}

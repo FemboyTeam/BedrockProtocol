@@ -85,6 +85,10 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->username = $in->getString();
 
 				if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
+					if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+						$entry->thirdPartyName = $in->getString();
+						$entry->platform = $in->getVarInt();
+					}
 					$skinId = $in->getString();
 					$skinData = $in->getString();
 					$capeData = $in->getString();
@@ -140,6 +144,10 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$out->putString($entry->username);
 
 				if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_13_0_1){
+					if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+						$out->putString($entry->thirdPartyName);
+						$out->putVarInt($entry->platform);
+					}
 					$out->putString($entry->skinData->getSkinId());
 					$out->putString($entry->skinData->getSkinImage()->getData());
 					$out->putString($entry->skinData->getCapeImage()->getData());

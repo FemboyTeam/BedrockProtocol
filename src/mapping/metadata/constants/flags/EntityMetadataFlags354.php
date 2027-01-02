@@ -38,6 +38,7 @@ final class EntityMetadataFlags354{
 	private function __construct(){
 		//NOOP
 	}
+
 	public const ONFIRE = 0;
 	public const SNEAKING = 1;
 	public const RIDING = 2;

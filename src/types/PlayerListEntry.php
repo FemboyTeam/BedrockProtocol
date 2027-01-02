@@ -41,6 +41,8 @@ class PlayerListEntry{
 	public UuidInterface $uuid;
 	public int $actorUniqueId;
 	public string $username;
+	public string $thirdPartyName = "";
+	public int $platform = 0;
 	public SkinData $skinData;
 	public string $xboxUserId;
 	public string $platformChatId = "";
@@ -55,11 +57,13 @@ class PlayerListEntry{
 		return $entry;
 	}
 
-	public static function createAdditionEntry(UuidInterface $uuid, int $actorUniqueId, string $username, SkinData $skinData, string $xboxUserId = "", string $platformChatId = "", int $buildPlatform = -1, bool $isTeacher = false, bool $isHost = false) : PlayerListEntry{
+	public static function createAdditionEntry(UuidInterface $uuid, int $actorUniqueId, string $username, string $thirdPartyName, int $platform, SkinData $skinData, string $xboxUserId = "", string $platformChatId = "", int $buildPlatform = -1, bool $isTeacher = false, bool $isHost = false) : PlayerListEntry{
 		$entry = new PlayerListEntry();
 		$entry->uuid = $uuid;
 		$entry->actorUniqueId = $actorUniqueId;
 		$entry->username = $username;
+		$entry->thirdPartyName = $thirdPartyName;
+		$entry->platform = $platform;
 		$entry->skinData = $skinData;
 		$entry->xboxUserId = $xboxUserId;
 		$entry->platformChatId = $platformChatId;

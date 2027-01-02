@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\mapping\text;
 
 use pocketmine\network\mcpe\protocol\mapping\ProtocolMappingTable;
-use pocketmine\network\mcpe\protocol\mapping\text\constants\TextPacketType310;
+use pocketmine\network\mcpe\protocol\mapping\text\constants\TextPacketType261;
 use pocketmine\network\mcpe\protocol\mapping\text\constants\TextPacketType331;
 use pocketmine\network\mcpe\protocol\mapping\text\constants\TextPacketType401;
 use pocketmine\network\mcpe\protocol\mapping\text\constants\TextPacketType554;
@@ -51,7 +51,7 @@ class TextPacketTypeMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_19_30 => TextPacketType554::class,
 		ProtocolInfo::PROTOCOL_V1_16_0_53 => TextPacketType401::class,
 		ProtocolInfo::PROTOCOL_V1_9_0_2 => TextPacketType331::class,
-		ProtocolInfo::PROTOCOL_V1_8_0_4 => TextPacketType310::class
+		ProtocolInfo::PROTOCOL_V1_4_0 => TextPacketType261::class
 	];
 
 	public const CORE_CONSTANTS = TextPacketType::class;

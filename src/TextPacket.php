@@ -43,6 +43,8 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 	public int $type;
 	public bool $needsTranslation = false;
 	public string $sourceName;
+	public string $sourceThirdPartyName = "";
+	public int $sourcePlatform = 0;
 	public string $message;
 	/** @var string[] */
 	public array $parameters = [];
@@ -110,6 +112,10 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 			/** @noinspection PhpMissingBreakStatementInspection */
 			case self::TYPE_ANNOUNCEMENT:
 				$this->sourceName = $in->getString();
+				if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+					$this->sourceThirdPartyName = $in->getString();
+					$this->sourcePlatform = $in->getVarInt();
+				}
 			case self::TYPE_RAW:
 			case self::TYPE_TIP:
 			case self::TYPE_SYSTEM:
@@ -143,6 +149,10 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 			/** @noinspection PhpMissingBreakStatementInspection */
 			case self::TYPE_ANNOUNCEMENT:
 				$out->putString($this->sourceName);
+				if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+					$out->putString($this->sourceThirdPartyName);
+					$out->putVarInt($this->sourcePlatform);
+				}
 			case self::TYPE_RAW:
 			case self::TYPE_TIP:
 			case self::TYPE_SYSTEM:

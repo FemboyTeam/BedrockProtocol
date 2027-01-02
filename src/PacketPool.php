@@ -276,7 +276,11 @@ class PacketPool{
 	 */
 	public function getPacket(string $buffer, int $protocol) : ?Packet{
 		$offset = 0;
-		$networkPid = Binary::readUnsignedVarInt($buffer, $offset) & DataPacket::PID_MASK;
+		if($protocol >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$networkPid = Binary::readUnsignedVarInt($buffer, $offset) & DataPacket::PID_MASK;
+		}else{
+			$networkPid = Binary::readByte($buffer) & DataPacket::PID_MASK;
+		}
 
 		$corePid = PacketIdMapper::getInstance($protocol)->networkToCore($networkPid);
 		if($corePid === null){

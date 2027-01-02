@@ -84,11 +84,13 @@ class ResourcePackInfoEntry{
 		$out->putLLong($this->sizeBytes);
 		$out->putString($this->encryptionKey);
 		$out->putString($this->subPackName);
-		$out->putString($this->contentId);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
-			$out->putBool($this->hasScripts);
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_200_56){
-				$out->putBool($this->isRtxCapable);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$out->putString($this->contentId);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+				$out->putBool($this->hasScripts);
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_200_56){
+					$out->putBool($this->isRtxCapable);
+				}
 			}
 		}
 	}
@@ -99,13 +101,15 @@ class ResourcePackInfoEntry{
 		$sizeBytes = $in->getLLong();
 		$encryptionKey = $in->getString();
 		$subPackName = $in->getString();
-		$contentId = $in->getString();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
-			$hasScripts = $in->getBool();
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_200_56){
-				$rtxCapable = $in->getBool();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$contentId = $in->getString();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_9_0_2){
+				$hasScripts = $in->getBool();
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_200_56){
+					$rtxCapable = $in->getBool();
+				}
 			}
 		}
-		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts ?? false, $rtxCapable ?? false);
+		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId ?? "", $hasScripts ?? false, $rtxCapable ?? false);
 	}
 }

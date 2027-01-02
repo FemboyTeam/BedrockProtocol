@@ -33,7 +33,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\mapping\command;
 
-use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType310;
+use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType261;
+use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType270;
 use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType332;
 use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType340;
 use pocketmine\network\mcpe\protocol\mapping\command\constants\CommandParameterType370;
@@ -61,7 +62,8 @@ class CommandParameterTypeMapper extends ProtocolMappingTable{
 		ProtocolInfo::PROTOCOL_V1_13_0_1 => CommandParameterType370::class,
 		ProtocolInfo::PROTOCOL_V1_10_0_3 => CommandParameterType340::class,
 		ProtocolInfo::PROTOCOL_V1_9_0_3 => CommandParameterType332::class,
-		ProtocolInfo::PROTOCOL_V1_8_0_4 => CommandParameterType310::class
+		ProtocolInfo::PROTOCOL_V1_5_0_0 => CommandParameterType270::class,
+		ProtocolInfo::PROTOCOL_V1_4_0 => CommandParameterType261::class
 	];
 
 	public const CORE_CONSTANTS = CommandParameterType::class;

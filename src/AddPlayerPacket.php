@@ -48,6 +48,8 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 
 	public UuidInterface $uuid;
 	public string $username;
+	public string $thirdPartyName = "";
+	public int $platform = 0;
 	public int $actorUniqueId;
 	public int $actorRuntimeId;
 	public string $platformChatId = "";
@@ -82,6 +84,8 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 	public static function create(
 		UuidInterface $uuid,
 		string $username,
+		string $thirdPartyName,
+		int $platform,
 		int $actorUniqueId,
 		int $actorRuntimeId,
 		string $platformChatId,
@@ -103,6 +107,8 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$result = new self;
 		$result->uuid = $uuid;
 		$result->username = $username;
+		$result->thirdPartyName = $thirdPartyName;
+		$result->platform = $platform;
 		$result->actorUniqueId = $actorUniqueId;
 		$result->actorRuntimeId = $actorRuntimeId;
 		$result->platformChatId = $platformChatId;
@@ -127,6 +133,10 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$this->uuid = $in->getUUID();
 		$this->username = $in->getString();
 		if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_19_10){
+			if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+				$this->thirdPartyName = $in->getString();
+				$this->platform = $in->getVarInt();
+			}
 			$this->actorUniqueId = $in->getActorUniqueId();
 		}
 		$this->actorRuntimeId = $in->getActorRuntimeId();
@@ -158,9 +168,11 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 			$this->links[$i] = $in->getEntityLink();
 		}
 
-		$this->deviceId = $in->getString();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			$this->buildPlatform = $in->getLInt();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_8){
+			$this->deviceId = $in->getString();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+				$this->buildPlatform = $in->getLInt();
+			}
 		}
 	}
 
@@ -168,6 +180,10 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$out->putUUID($this->uuid);
 		$out->putString($this->username);
 		if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_19_10){
+			if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_7_0_2){
+				$out->putString($this->thirdPartyName);
+				$out->putVarInt($this->platform);
+			}
 			$out->putActorUniqueId($this->actorUniqueId);
 		}
 		$out->putActorRuntimeId($this->actorRuntimeId);
@@ -197,9 +213,11 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 			$out->putEntityLink($link);
 		}
 
-		$out->putString($this->deviceId);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			$out->putLInt($this->buildPlatform);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_8){
+			$out->putString($this->deviceId);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+				$out->putLInt($this->buildPlatform);
+			}
 		}
 	}
 

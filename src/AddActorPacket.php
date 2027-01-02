@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol;
 
 use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\protocol\pocketedition\EntityNameIdMapping;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use pocketmine\network\mcpe\protocol\types\entity\Attribute;
 use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
@@ -107,14 +108,21 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 	protected function decodePayload(PacketSerializer $in) : void{
 		$this->actorUniqueId = $in->getActorUniqueId();
 		$this->actorRuntimeId = $in->getActorRuntimeId();
-		$this->type = $in->getString();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+			$this->type = $in->getString();
+		}else{
+			$entityId = $in->getUnsignedVarInt();
+			$this->type = EntityNameIdMapping::idToName($entityId) ?? ":";
+		}
 		$this->position = $in->getVector3();
 		$this->motion = $in->getVector3();
 		$this->pitch = $in->getLFloat();
 		$this->yaw = $in->getLFloat();
-		$this->headYaw = $in->getLFloat();
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_10){
-			$this->bodyYaw = $in->getLFloat();
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_5_0_7){
+			$this->headYaw = $in->getLFloat();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_10){
+				$this->bodyYaw = $in->getLFloat();
+			}
 		}
 
 		$attrCount = $in->getUnsignedVarInt();
@@ -140,14 +148,21 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 	protected function encodePayload(PacketSerializer $out) : void{
 		$out->putActorUniqueId($this->actorUniqueId);
 		$out->putActorRuntimeId($this->actorRuntimeId);
-		$out->putString($this->type);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+			$out->putString($this->type);
+		}else{
+			$entityId = EntityNameIdMapping::nameToId($this->type) ?? throw new \UnexpectedValueException("Can't map name " . $this->type . " to legacy ID");
+			$out->putUnsignedVarInt($entityId);
+		}
 		$out->putVector3($this->position);
 		$out->putVector3Nullable($this->motion);
 		$out->putLFloat($this->pitch);
 		$out->putLFloat($this->yaw);
-		$out->putLFloat($this->headYaw);
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_10){
-			$out->putLFloat($this->bodyYaw);
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_5_0_7){
+			$out->putLFloat($this->headYaw);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_10){
+				$out->putLFloat($this->bodyYaw);
+			}
 		}
 
 		$out->putUnsignedVarInt(count($this->attributes));

@@ -217,79 +217,83 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 		$this->enchantmentSeed = $in->getVarInt();
 
-		$this->blockPalette = [];
-		$this->legacyBlockPalette = [];
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-				for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
-					$blockName = $in->getString();
-					$state = $in->getNbtCompoundRoot();
-					$this->blockPalette[] = new BlockPaletteEntry($blockName, new CacheableNbt($state));
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$this->blockPalette = [];
+			$this->legacyBlockPalette = [];
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+					for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
+						$blockName = $in->getString();
+						$state = $in->getNbtCompoundRoot();
+						$this->blockPalette[] = new BlockPaletteEntry($blockName, new CacheableNbt($state));
+					}
+				}else{
+					$blockPalette = $in->getNbtRoot()->getTag();
+					if(!($blockPalette instanceof ListTag)){
+						throw new PacketDecodeException("Expected TAG_List NBT root");
+					}
+
+					foreach($blockPalette->getValue() as $state){
+						if(!($state instanceof CompoundTag)){
+							throw new PacketDecodeException("Expected TAG_Compound NBT state");
+						}
+
+						$name = $state->getCompoundTag("block");
+						if($name === null) {
+							throw new PacketDecodeException("Expected TAG_Compound NBT block");
+						}
+
+						$this->blockPalette[] = new BlockPaletteEntry($name->getString("name"), new CacheableNbt($state));
+					}
 				}
 			}else{
-				$blockPalette = $in->getNbtRoot()->getTag();
-				if(!($blockPalette instanceof ListTag)){
-					throw new PacketDecodeException("Expected TAG_List NBT root");
-				}
-
-				foreach($blockPalette->getValue() as $state){
-					if(!($state instanceof CompoundTag)){
-						throw new PacketDecodeException("Expected TAG_Compound NBT state");
+				for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
+					$name = $in->getString();
+					$metadata = $in->getLShort();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+						$legacyId = $in->getLShort();
 					}
 
-					$name = $state->getCompoundTag("block");
-					if($name === null) {
-						throw new PacketDecodeException("Expected TAG_Compound NBT block");
+					$this->legacyBlockPalette[] = new LegacyBlockPaletteEntry($name, $metadata, $legacyId ?? 0);
+				}
+			}
+
+			$this->itemTable = [];
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+				for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
+					$stringId = $in->getString();
+					$numericId = $in->getSignedLShort();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+						$isComponentBased = $in->getBool();
 					}
 
-					$this->blockPalette[] = new BlockPaletteEntry($name->getString("name"), new CacheableNbt($state));
+					$this->itemTable[] = new ItemTypeEntry($stringId, $numericId, $isComponentBased ?? false);
 				}
 			}
-		}else{
-			for($i = 0, $len = $in->getUnsignedVarInt(); $i < $len; ++$i){
-				$name = $in->getString();
-				$metadata = $in->getLShort();
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
-					$legacyId = $in->getLShort();
-				}
 
-				$this->legacyBlockPalette[] = new LegacyBlockPaletteEntry($name, $metadata, $legacyId ?? 0);
-			}
-		}
-
-		$this->itemTable = [];
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
-			for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
-				$stringId = $in->getString();
-				$numericId = $in->getSignedLShort();
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-					$isComponentBased = $in->getBool();
-				}
-
-				$this->itemTable[] = new ItemTypeEntry($stringId, $numericId, $isComponentBased ?? false);
-			}
-		}
-
-		$this->multiplayerCorrelationId = $in->getString();
-		if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
-			$this->levelSettings->onlySpawnV1Villagers = $in->getBool();
-		}elseif($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-			$this->enableNewInventorySystem = $in->getBool();
-			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
-				$this->serverSoftwareVersion = $in->getString();
-				if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_0){
-					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
-						$this->playerActorProperties = new CacheableNbt($in->getNbtCompoundRoot());
-					}
-					$this->blockPaletteChecksum = $in->getLLong();
-					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
-						$this->worldTemplateId = $in->getUUID();
-						if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-							$this->enableClientSideChunkGeneration = $in->getBool();
-							if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_80){
-								$this->blockNetworkIdsAreHashes = $in->getBool();
-								if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_20_0){
-									$this->networkPermissions = NetworkPermissions::decode($in);
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_8){
+				$this->multiplayerCorrelationId = $in->getString();
+				if($in->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
+					$this->levelSettings->onlySpawnV1Villagers = $in->getBool();
+				}elseif($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$this->enableNewInventorySystem = $in->getBool();
+					if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
+						$this->serverSoftwareVersion = $in->getString();
+						if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_0){
+							if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
+								$this->playerActorProperties = new CacheableNbt($in->getNbtCompoundRoot());
+							}
+							$this->blockPaletteChecksum = $in->getLLong();
+							if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
+								$this->worldTemplateId = $in->getUUID();
+								if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+									$this->enableClientSideChunkGeneration = $in->getBool();
+									if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_80){
+										$this->blockNetworkIdsAreHashes = $in->getBool();
+										if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_20_0){
+											$this->networkPermissions = NetworkPermissions::decode($in);
+										}
+									}
 								}
 							}
 						}
@@ -332,62 +336,66 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 
 		$out->putVarInt($this->enchantmentSeed);
 
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-				$out->putUnsignedVarInt(count($this->blockPalette));
-				foreach($this->blockPalette as $entry){
-					$out->putString($entry->getName());
-					$out->put($entry->getStates()->getEncodedNbt());
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_1){
+				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+					$out->putUnsignedVarInt(count($this->blockPalette));
+					foreach($this->blockPalette as $entry){
+						$out->putString($entry->getName());
+						$out->put($entry->getStates()->getEncodedNbt());
+					}
+				}else{
+					$palette = new ListTag();
+					foreach($this->blockPalette as $entry){
+						$palette->push($entry->getStates()->getRoot());
+					}
+					$out->put((new NetworkNbtSerializer())->write(new TreeRoot($palette)));
 				}
 			}else{
-				$palette = new ListTag();
-				foreach($this->blockPalette as $entry){
-					$palette->push($entry->getStates()->getRoot());
-				}
-				$out->put((new NetworkNbtSerializer())->write(new TreeRoot($palette)));
-			}
-		}else{
-			$out->putUnsignedVarInt(count($this->legacyBlockPalette));
-			foreach($this->legacyBlockPalette as $entry){
-				$out->putString($entry->getName());
-				$out->putLShort($entry->getMetadata());
-				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
-					$out->putLShort($entry->getLegacyId());
-				}
-			}
-		}
-
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
-			$out->putUnsignedVarInt(count($this->itemTable));
-			foreach($this->itemTable as $entry){
-				$out->putString($entry->getStringId());
-				$out->putLShort($entry->getNumericId());
-				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
-					$out->putBool($entry->isComponentBased());
-				}
-			}
-		}
-
-		$out->putString($this->multiplayerCorrelationId);
-		if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
-			$out->putBool($this->levelSettings->onlySpawnV1Villagers);
-		}elseif($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
-			$out->putBool($this->enableNewInventorySystem);
-			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
-				$out->putString($this->serverSoftwareVersion);
-				if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_0){
-					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
-						$out->put($this->playerActorProperties->getEncodedNbt());
+				$out->putUnsignedVarInt(count($this->legacyBlockPalette));
+				foreach($this->legacyBlockPalette as $entry){
+					$out->putString($entry->getName());
+					$out->putLShort($entry->getMetadata());
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+						$out->putLShort($entry->getLegacyId());
 					}
-					$out->putLLong($this->blockPaletteChecksum);
-					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
-						$out->putUUID($this->worldTemplateId);
-						if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
-							$out->putBool($this->enableClientSideChunkGeneration);
-							if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_80){
-								$out->putBool($this->blockNetworkIdsAreHashes);
-								if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_20_0){
-									$this->networkPermissions->encode($out);
+				}
+			}
+
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_12_0_2){
+				$out->putUnsignedVarInt(count($this->itemTable));
+				foreach($this->itemTable as $entry){
+					$out->putString($entry->getStringId());
+					$out->putLShort($entry->getNumericId());
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_16_100_60){
+						$out->putBool($entry->isComponentBased());
+					}
+				}
+			}
+
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_8){
+				$out->putString($this->multiplayerCorrelationId);
+				if($out->getProtocol() === ProtocolInfo::PROTOCOL_V1_11_0_7){
+					$out->putBool($this->levelSettings->onlySpawnV1Villagers);
+				}elseif($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_15_0_51){
+					$out->putBool($this->enableNewInventorySystem);
+					if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_17_0){
+						$out->putString($this->serverSoftwareVersion);
+						if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_18_0){
+							if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
+								$out->put($this->playerActorProperties->getEncodedNbt());
+							}
+							$out->putLLong($this->blockPaletteChecksum);
+							if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_0){
+								$out->putUUID($this->worldTemplateId);
+								if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_20){
+									$out->putBool($this->enableClientSideChunkGeneration);
+									if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_19_80){
+										$out->putBool($this->blockNetworkIdsAreHashes);
+										if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_20_0){
+											$this->networkPermissions->encode($out);
+										}
+									}
 								}
 							}
 						}

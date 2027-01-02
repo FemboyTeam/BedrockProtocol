@@ -91,7 +91,9 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$this->windowSlotCount = $in->getVarInt();
 		if($in->getProtocol() < ProtocolInfo::PROTOCOL_V1_11_0_1){
 			$this->uvarint = $in->getVarInt();
-			$this->tradeTier = $in->getVarInt();
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+				$this->tradeTier = $in->getVarInt();
+			}
 			$this->isEconomyTrading = $in->getBool();
 		}else{
 			$this->tradeTier = $in->getVarInt();
@@ -112,7 +114,9 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$out->putVarInt($this->windowSlotCount);
 		if($out->getProtocol() < ProtocolInfo::PROTOCOL_V1_11_0_1){
 			$out->putVarInt($this->uvarint); // todo:
-			$out->putVarInt($this->tradeTier);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_8_0_4){
+				$out->putVarInt($this->tradeTier);
+			}
 			$out->putBool($this->isEconomyTrading);
 		}else{
 			$out->putVarInt($this->tradeTier);

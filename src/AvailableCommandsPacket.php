@@ -166,15 +166,17 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 			$this->commandData[] = $this->getCommandData($enums, $postfixes, $chainedSubCommandData, $in);
 		}
 
-		for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
-			$this->softEnums[] = $this->getSoftEnum($in);
-		}
-
-		$this->initSoftEnumsInCommandData();
-
-		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+		if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
 			for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
-				$this->enumConstraints[] = $this->getEnumConstraint($enums, $enumValues, $in);
+				$this->softEnums[] = $this->getSoftEnum($in);
+			}
+
+			$this->initSoftEnumsInCommandData();
+
+			if($in->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+				for($i = 0, $count = $in->getUnsignedVarInt(); $i < $count; ++$i){
+					$this->enumConstraints[] = $this->getEnumConstraint($enums, $enumValues, $in);
+				}
 			}
 		}
 	}
@@ -607,15 +609,17 @@ class AvailableCommandsPacket extends DataPacket implements ClientboundPacket, C
 			$this->putCommandData($data, $enumIndexes, $softEnumIndexes, $postfixIndexes, $chainedSubCommandDataIndexes, $out);
 		}
 
-		$out->putUnsignedVarInt(count($softEnums));
-		foreach($softEnums as $enum){
-			$this->putSoftEnum($enum, $out);
-		}
+		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_6_0_1){
+			$out->putUnsignedVarInt(count($softEnums));
+			foreach($softEnums as $enum){
+				$this->putSoftEnum($enum, $out);
+			}
 
-		if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
-			$out->putUnsignedVarInt(count($this->enumConstraints));
-			foreach($this->enumConstraints as $constraint){
-				$this->putEnumConstraint($constraint, $enumIndexes, $enumValueIndexes, $out);
+			if($out->getProtocol() >= ProtocolInfo::PROTOCOL_V1_13_0_7){
+				$out->putUnsignedVarInt(count($this->enumConstraints));
+				foreach($this->enumConstraints as $constraint){
+					$this->putEnumConstraint($constraint, $enumIndexes, $enumValueIndexes, $out);
+				}
 			}
 		}
 	}
